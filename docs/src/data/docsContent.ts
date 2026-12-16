@@ -41,7 +41,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    title: 'API HTTP (Workers)',
+    title: 'API HTTP',
     items: [
       { id: 'api-overview', label: 'Visão Geral & Erros' },
       { id: 'endpoint-health', label: 'Status da API', method: 'GET' },

@@ -62,7 +62,7 @@ export function DocPages({ pageId, baseUrl, onNavigate }: DocPagesProps) {
             </h1>
             <p className="text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
               Padronize a criação de <strong>POPs (Procedimentos Operacionais Padrão)</strong> por agentes de IA e automações usando a{' '}
-              <strong>API HTTP stateless</strong> (Cloudflare Pages Functions) ou o{' '}
+              <strong>API HTTP stateless</strong> ou o{' '}
               <strong>MCP Server local</strong> com geração vetorial de PDF A4.
             </p>
           </div>
@@ -80,7 +80,7 @@ export function DocPages({ pageId, baseUrl, onNavigate }: DocPagesProps) {
                 <ArrowRight className="h-4 w-4 text-zinc-400 group-hover:translate-x-0.5 transition-transform" />
               </div>
               <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                API HTTP (Workers / Pages)
+                API HTTP
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
                 Envie etapas e metadados via <code>POST /api/pop</code> e receba o JSON oficial{' '}
@@ -269,13 +269,13 @@ print(data["filename"], data["envelope"]["schema"])`,
         <div className="space-y-8">
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-              API HTTP (Workers)
+              API HTTP
             </p>
             <h1 className="text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
               Visão Geral &amp; Erros
             </h1>
             <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-              A API do GenPoP roda sobre <strong>Cloudflare Pages Functions</strong> (runtime de Workers na borda) utilizando JSON puro sobre HTTPS.
+              A API do GenPoP opera de forma <strong>stateless</strong> utilizando JSON puro sobre HTTPS, sem armazenamento em nuvem.
             </p>
           </div>
 

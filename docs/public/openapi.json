@@ -3,16 +3,12 @@
   "info": {
     "title": "GenPoP API",
     "version": "1.0.0",
-    "description": "API HTTP stateless (Cloudflare Pages Functions) para criar, validar e normalizar POPs (Procedimentos Operacionais Padrão) no formato oficial genpop.document.v1, sem persistência em nuvem."
+    "description": "API HTTP stateless para criar, validar e normalizar POPs (Procedimentos Operacionais Padrão) no formato oficial genpop.document.v1, sem persistência em nuvem."
   },
   "servers": [
     {
       "url": "https://pop.eipiai.uk/api",
       "description": "Produção (Domínio Principal)"
-    },
-    {
-      "url": "https://genpop-5n8.pages.dev/api",
-      "description": "Cloudflare Pages (Alias)"
     }
   ],
   "paths": {

@@ -1,6 +1,6 @@
 # GenPoP
 
-> Gerador institucional de POPs (Procedimentos Operacionais Padrão) 100% client-side, com API HTTP stateless em Cloudflare Workers e MCP Server local (`stdio`) com exportação vetorial de PDF A4. Zero armazenamento em nuvem.
+> Gerador institucional de POPs e Manuais 100% client-side, com API HTTP stateless e MCP Server local (`stdio`) com exportação vetorial de PDF A4. Zero armazenamento em nuvem.
 
 - Web App: https://pop.eipiai.uk
 - Documentação: https://docs.pop.eipiai.uk
