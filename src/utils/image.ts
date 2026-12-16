@@ -41,16 +41,15 @@ export async function processLogoFileToBase64(file: File): Promise<{
     return { ok: false, error: 'Não foi possível ler o arquivo selecionado.' };
   }
 
-  // Redimensiona localmente via Canvas para preservar espaço no localStorage
+  // Redimensiona e normaliza localmente via Canvas (garante PNG/JPEG compatível com PDF vetorial e localStorage)
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => {
       const { width, height } = img;
-      if (width <= MAX_LOGO_DIMENSION && height <= MAX_LOGO_DIMENSION) {
-        resolve({ ok: true, dataUrl: rawDataUrl });
-        return;
-      }
-      const scale = Math.min(MAX_LOGO_DIMENSION / width, MAX_LOGO_DIMENSION / height);
+      const scale =
+        width <= MAX_LOGO_DIMENSION && height <= MAX_LOGO_DIMENSION
+          ? 1
+          : Math.min(MAX_LOGO_DIMENSION / width, MAX_LOGO_DIMENSION / height);
       const targetW = Math.max(1, Math.round(width * scale));
       const targetH = Math.max(1, Math.round(height * scale));
       const canvas = document.createElement('canvas');
@@ -63,7 +62,7 @@ export async function processLogoFileToBase64(file: File): Promise<{
       }
       ctx.drawImage(img, 0, 0, targetW, targetH);
       const outputMime = file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png';
-      resolve({ ok: true, dataUrl: canvas.toDataURL(outputMime, 0.9) });
+      resolve({ ok: true, dataUrl: canvas.toDataURL(outputMime, 0.92) });
     };
     img.onerror = () => {
       resolve({ ok: false, error: 'Arquivo de imagem inválido ou corrompido.' });

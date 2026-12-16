@@ -9,14 +9,18 @@ interface ExportEnvelope {
   document: POPDocument;
 }
 
-export function buildSafeJsonFilename(doc: POPDocument): string {
+export function buildSafeFilename(doc: POPDocument, extension: string): string {
   const rawCode = (doc.code || 'POP').trim();
   const safeCode = rawCode
     .replace(/[^a-zA-Z0-9_-]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .toUpperCase();
   const safeVersion = (doc.version || '1.0').replace(/[^a-zA-Z0-9._-]+/g, '');
-  return `${safeCode || 'POP'}_v${safeVersion || '1.0'}.json`;
+  return `${safeCode || 'POP'}_v${safeVersion || '1.0'}.${extension}`;
+}
+
+export function buildSafeJsonFilename(doc: POPDocument): string {
+  return buildSafeFilename(doc, 'json');
 }
 
 export function serializePOPToJson(doc: POPDocument): string {

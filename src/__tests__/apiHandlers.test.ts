@@ -1,0 +1,123 @@
+import { describe, expect, it } from 'vitest';
+import { onRequest as middleware } from '../../functions/api/_middleware';
+import type { PagesContext } from '../../functions/api/_shared';
+import { onRequestGet as healthGet } from '../../functions/api/health';
+import { onRequestPost as popPost } from '../../functions/api/pop';
+import { onRequestGet as templatesGet } from '../../functions/api/templates';
+import { onRequestPost as validatePost } from '../../functions/api/validate';
+import { popToMarkdown } from '../utils/markdown';
+
+function makeContext(url: string, init?: RequestInit): PagesContext {
+  return {
+    request: new Request(url, init),
+    next: async () => new Response('ok', { status: 200 }),
+  };
+}
+
+describe('Cloudflare Pages Functions API', () => {
+  it('handles OPTIONS preflight CORS cleanly', async () => {
+    const res = await middleware(
+      makeContext('https://genpop.local/api/pop', { method: 'OPTIONS' })
+    );
+    expect(res.status).toBe(204);
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
+  });
+
+  it('returns service metadata on GET /api/health', async () => {
+    const res = await healthGet();
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.ok).toBe(true);
+    expect(body.schema).toBe('genpop.document.v1');
+  });
+
+  it('lists templates and fetches a specific template on GET /api/templates', async () => {
+    const listRes = await templatesGet(makeContext('https://genpop.local/api/templates'));
+    expect(listRes.status).toBe(200);
+    const listBody = await listRes.json();
+    expect(listBody.templates).toHaveLength(4);
+
+    const oneRes = await templatesGet(
+      makeContext('https://genpop.local/api/templates?id=ti-infra')
+    );
+    expect(oneRes.status).toBe(200);
+    const oneBody = await oneRes.json();
+    expect(oneBody.envelope.schema).toBe('genpop.document.v1');
+    expect(oneBody.envelope.document.code).toBe('POP-TI-001');
+
+    const missingRes = await templatesGet(
+      makeContext('https://genpop.local/api/templates?id=nao-existe')
+    );
+    expect(missingRes.status).toBe(404);
+  });
+
+  it('creates a normalized genpop.document.v1 POP and Markdown on POST /api/pop', async () => {
+    const payload = {
+      code: 'POP-SEC-09',
+      title: 'Rotação de Chaves de API',
+      department: 'Segurança',
+      steps: [
+        {
+          title: 'Gerar nova chave',
+          action: 'Emitir chave temporária no cofre.',
+          substeps: ['Registrar protocolo'],
+          callouts: [{ type: 'warning', content: 'Nunca versionar no Git.' }],
+        },
+      ],
+    };
+
+    const res = await popPost(
+      makeContext('https://genpop.local/api/pop', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+    );
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.ok).toBe(true);
+    expect(body.filename).toBe('POP-SEC-09_v1.0.json');
+    expect(body.envelope.schema).toBe('genpop.document.v1');
+    expect(body.envelope.document.steps[0].id).toMatch(/^step-/);
+    expect(body.markdown).toContain('# POP-SEC-09 — Rotação de Chaves de API');
+
+    const dlRes = await popPost(
+      makeContext('https://genpop.local/api/pop?download=true', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+    );
+    expect(dlRes.headers.get('Content-Disposition')).toContain('POP-SEC-09_v1.0.json');
+  });
+
+  it('validates payloads and reports errors/warnings on POST /api/validate', async () => {
+    const badRes = await validatePost(
+      makeContext('https://genpop.local/api/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ foo: 'bar' }),
+      })
+    );
+    expect(badRes.status).toBe(400);
+
+    const warnRes = await validatePost(
+      makeContext('https://genpop.local/api/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          code: 'POP-X',
+          title: 'Teste',
+          primaryColor: 'azul',
+          steps: [],
+        }),
+      })
+    );
+    expect(warnRes.status).toBe(200);
+    const warnBody = await warnRes.json();
+    expect(warnBody.valid).toBe(true);
+    expect(warnBody.warnings.length).toBeGreaterThanOrEqual(2);
+    expect(popToMarkdown(warnBody.envelope.document)).toContain('# POP-X — Teste');
+  });
+});

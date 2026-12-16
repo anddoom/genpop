@@ -10,6 +10,7 @@ import {
 import { PreviewPanel } from './components/preview/PreviewPanel';
 import { useAppTheme } from './hooks/useAppTheme';
 import { usePOPLibrary } from './hooks/usePOPLibrary';
+import { downloadPOPAsPdf } from './pdf/renderPdf';
 import type { POPDocument } from './types/pop';
 import { downloadPOPAsJson, parsePOPFromJson } from './utils/jsonFile';
 
@@ -62,6 +63,7 @@ export function App() {
   const [templateModalOpen, setTemplateModalOpen] = useState(false);
   const [templateSaveMode, setTemplateSaveMode] = useState(false);
   const [libraryDrawerOpen, setLibraryDrawerOpen] = useState(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [toast, setToast] = useState<ToastBanner | null>(null);
 
   useEffect(() => {
@@ -137,15 +139,19 @@ export function App() {
     }
   };
 
-  const handlePrintPdf = () => {
-    const previousTitle = document.title;
-    const docCode = (activeDocument.code || 'POP').trim();
-    const docVersion = (activeDocument.version || '1.0').trim();
-    document.title = `${docCode}_v${docVersion}`;
-    window.print();
-    window.setTimeout(() => {
-      document.title = previousTitle;
-    }, 500);
+  const handleExportPdf = async () => {
+    setIsExportingPdf(true);
+    try {
+      await downloadPOPAsPdf(activeDocument);
+      showToast(
+        'success',
+        `PDF "${activeDocument.code || 'POP'}" gerado com sucesso.`
+      );
+    } catch {
+      showToast('error', 'Não foi possível gerar o arquivo PDF.');
+    } finally {
+      setIsExportingPdf(false);
+    }
   };
 
   return (
@@ -159,6 +165,7 @@ export function App() {
         totalDocuments={library.documents.length}
         viewMode={viewMode}
         theme={theme}
+        isExportingPdf={isExportingPdf}
         lastSavedAt={lastSavedAt}
         onChangeViewMode={setViewMode}
         onToggleTheme={toggleTheme}
@@ -173,7 +180,7 @@ export function App() {
         onOpenLibrary={() => setLibraryDrawerOpen(true)}
         onExportJson={handleExportJson}
         onImportJsonFile={handleImportJsonFile}
-        onPrintPdf={handlePrintPdf}
+        onPrintPdf={() => void handleExportPdf()}
       />
 
       {/* Alertas de armazenamento ou importação */}

@@ -4,12 +4,13 @@ import {
   Columns2,
   Download,
   Eye,
+  FileDown,
   FilePlus2,
   FolderOpen,
   Library,
+  Loader2,
   Moon,
   PanelLeft,
-  Printer,
   Sun,
 } from 'lucide-react';
 import type { AppTheme } from '../../hooks/useAppTheme';
@@ -22,6 +23,7 @@ interface TopToolbarProps {
   totalDocuments: number;
   viewMode: WorkspaceViewMode;
   theme: AppTheme;
+  isExportingPdf?: boolean;
   lastSavedAt: string;
   onChangeViewMode: (mode: WorkspaceViewMode) => void;
   onToggleTheme: () => void;
@@ -38,6 +40,7 @@ export function TopToolbar({
   totalDocuments,
   viewMode,
   theme,
+  isExportingPdf = false,
   lastSavedAt,
   onChangeViewMode,
   onToggleTheme,
@@ -230,11 +233,16 @@ export function TopToolbar({
         {/* Exportar PDF */}
         <button
           type="button"
+          disabled={isExportingPdf}
           onClick={onPrintPdf}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-slate-800 disabled:opacity-60 dark:bg-blue-600 dark:hover:bg-blue-500 transition-colors cursor-pointer"
         >
-          <Printer className="h-3.5 w-3.5" />
-          <span>Exportar PDF</span>
+          {isExportingPdf ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <FileDown className="h-3.5 w-3.5" />
+          )}
+          <span>{isExportingPdf ? 'Gerando PDF...' : 'Exportar PDF'}</span>
         </button>
       </div>
     </header>
