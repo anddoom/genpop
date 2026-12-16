@@ -168,9 +168,20 @@
             "type": "string",
             "enum": ["blank", "ti-infra", "admin-rh", "operacoes-atendimento"]
           },
+          "documentType": {
+            "type": "string",
+            "enum": ["pop", "manual"],
+            "default": "pop",
+            "description": "Modo do documento: POP institucional ou Manual/Guia prático."
+          },
           "layoutId": {
             "type": "string",
-            "enum": ["classic-institutional", "modern-cards"],
+            "enum": [
+              "classic-institutional",
+              "modern-cards",
+              "manual-editorial",
+              "manual-modern"
+            ],
             "default": "classic-institutional"
           },
           "primaryColor": { "type": "string", "example": "#1E3A8A" },
@@ -178,6 +189,10 @@
           "organizationName": { "type": "string" },
           "code": { "type": "string", "example": "POP-TI-001" },
           "title": { "type": "string" },
+          "subtitle": {
+            "type": "string",
+            "description": "Subtítulo opcional usado principalmente no modo Manual."
+          },
           "version": { "type": "string", "default": "1.0" },
           "status": {
             "type": "string",

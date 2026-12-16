@@ -41,14 +41,41 @@ export async function onRequest(context: DocsPagesContext): Promise<Response> {
     url.pathname === '/llms.txt' ||
     url.pathname === '/llms-full.txt' ||
     url.pathname === '/openapi.json' ||
-    url.pathname === '/.well-known/mcp.json'
+    url.pathname === '/.well-known/mcp.json' ||
+    url.pathname === '/robots.txt' ||
+    url.pathname === '/sitemap.xml'
   ) {
     const headers = new Headers(response.headers);
     headers.set('Access-Control-Allow-Origin', '*');
     headers.set('Vary', 'Accept');
-    if (url.pathname.endsWith('.txt')) {
+    if (url.pathname === '/robots.txt') {
+      headers.set('Content-Type', 'text/plain; charset=utf-8');
+    } else if (url.pathname === '/sitemap.xml') {
+      headers.set('Content-Type', 'application/xml; charset=utf-8');
+    } else if (url.pathname.endsWith('.txt')) {
       headers.set('Content-Type', 'text/markdown; charset=utf-8');
     }
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  }
+
+  if (isHtmlRoute) {
+    const headers = new Headers(response.headers);
+    headers.append(
+      'Link',
+      '</openapi.json>; rel="describedby"; type="application/openapi+json"'
+    );
+    headers.append(
+      'Link',
+      '</llms.txt>; rel="alternate"; type="text/markdown"'
+    );
+    headers.append(
+      'Link',
+      '</llms-full.txt>; rel="alternate"; type="text/markdown"'
+    );
     return new Response(response.body, {
       status: response.status,
       statusText: response.statusText,

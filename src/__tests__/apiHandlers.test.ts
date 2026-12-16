@@ -153,5 +153,20 @@ describe('Cloudflare Pages Functions API', () => {
     expect(mdRes.headers.get('Content-Type')).toContain('text/markdown');
     expect(mdRes.headers.get('Vary')).toBe('Accept');
     expect(await mdRes.text()).toContain('# GenPoP');
+
+    const htmlRes = await docsMiddleware({
+      request: new Request('https://docs.pop.eipiai.uk/', {
+        headers: { Accept: 'text/html' },
+      }),
+      next: async () =>
+        new Response('<html><body>ok</body></html>', {
+          status: 200,
+          headers: { 'Content-Type': 'text/html' },
+        }),
+      env: {},
+    });
+    expect(htmlRes.status).toBe(200);
+    expect(htmlRes.headers.get('Link')).toContain('/openapi.json');
+    expect(htmlRes.headers.get('Link')).toContain('/llms.txt');
   });
 });

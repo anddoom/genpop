@@ -1,6 +1,7 @@
 # GenPoP — Documentação Completa (API & MCP)
 
 - Web App: https://pop.eipiai.uk
+- Privacidade (LGPD): https://pop.eipiai.uk/privacidade
 - Documentação: https://docs.pop.eipiai.uk
 - API Base URL: https://pop.eipiai.uk/api
 - OpenAPI 3.1: https://docs.pop.eipiai.uk/openapi.json
@@ -141,12 +142,14 @@ Configuração (`mcp_config.json`):
 
 ## 4. Schema `POPDocument`
 
-- `layoutId`: `'classic-institutional' | 'modern-cards'` (padrão `'classic-institutional'`)
+- `documentType`: `'pop' | 'manual'` (padrão `'pop'`; `'manual'` ativa o modo editorial para Manuais e Guias)
+- `layoutId`: `'classic-institutional' | 'modern-cards' | 'manual-editorial' | 'manual-modern'` (padrão `'classic-institutional'` para POP; `'manual-editorial'` para Manual)
 - `primaryColor`: string hex `#RRGGBB` (padrão `'#1E3A8A'`)
 - `logoBase64`: `string | null` (Data URL PNG/JPEG)
 - `organizationName`: string (omitido no PDF quando vazio)
-- `code`: string (padrão `'POP-001'`)
+- `code`: string (padrão `'POP-001'`; opcional no modo Manual)
 - `title`: string
+- `subtitle`: string (opcional; subtítulo curto exibido no cabeçalho editorial do Manual)
 - `version`: string (padrão `'1.0'`)
 - `status`: `'Rascunho' | 'Em Revisão' | 'Vigente' | 'Obsoleto'`
 - `effectiveDate`: string `YYYY-MM-DD` (opcional)

@@ -8,13 +8,110 @@
     <title>GenPoP Docs — Documentação da API &amp; MCP</title>
     <meta
       name="description"
-      content="Documentação oficial da API HTTP e do servidor MCP do GenPoP para geração padronizada de POPs (Procedimentos Operacionais Padrão)."
+      content="Documentação oficial da API HTTP stateless, OpenAPI 3.1, schema genpop.document.v1 e MCP Server local do GenPoP para geração de POPs e Manuais."
     />
     <link rel="canonical" href="https://docs.pop.eipiai.uk" />
+    <link
+      rel="alternate"
+      type="text/markdown"
+      title="GenPoP Docs (llms.txt)"
+      href="/llms.txt"
+    />
+    <link
+      rel="alternate"
+      type="text/markdown"
+      title="GenPoP Docs (Documentação Completa em Markdown)"
+      href="/llms-full.txt"
+    />
+    <link
+      rel="describedby"
+      type="application/openapi+json"
+      title="OpenAPI 3.1 Specification"
+      href="/openapi.json"
+    />
   </head>
   <body class="bg-zinc-950 text-zinc-100 antialiased">
-    <div id="root"></div>
+    <div id="root">
+      <main style="max-width: 880px; margin: 0 auto; padding: 32px 20px; font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #e4e4e7;">
+        <header>
+          <h1>GenPoP Docs — Documentação Oficial da API &amp; MCP</h1>
+          <p>
+            Documentação pública do <strong>GenPoP</strong> (PoPs e Manuais): aplicação web 100% client-side
+            (<a href="https://pop.eipiai.uk">https://pop.eipiai.uk</a>), API HTTP stateless
+            (<code>https://pop.eipiai.uk/api</code>) e servidor MCP local (<code>stdio</code>) com exportação vetorial de PDF A4.
+          </p>
+        </header>
+
+        <section aria-labelledby="specs-links">
+          <h2 id="specs-links">Especificações Machine-Readable (Acesso Público)</h2>
+          <ul>
+            <li><strong>OpenAPI 3.1 JSON:</strong> <a href="/openapi.json">https://docs.pop.eipiai.uk/openapi.json</a> (espelhado em <a href="https://pop.eipiai.uk/api/openapi.json">https://pop.eipiai.uk/api/openapi.json</a>)</li>
+            <li><strong>LLMs Index (Markdown):</strong> <a href="/llms.txt">https://docs.pop.eipiai.uk/llms.txt</a></li>
+            <li><strong>Documentação Completa (Markdown):</strong> <a href="/llms-full.txt">https://docs.pop.eipiai.uk/llms-full.txt</a></li>
+            <li><strong>Manifesto MCP Discovery:</strong> <a href="https://pop.eipiai.uk/.well-known/mcp.json">https://pop.eipiai.uk/.well-known/mcp.json</a></li>
+            <li><strong>Política de Privacidade (LGPD):</strong> <a href="https://pop.eipiai.uk/privacidade">https://pop.eipiai.uk/privacidade</a></li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="arquitetura">
+          <h2 id="arquitetura">1. Arquitetura, Dados &amp; Armazenamento</h2>
+          <ul>
+            <li><strong>Acesso Público:</strong> Toda a documentação, especificação OpenAPI e endpoints da API são públicos e não exigem login ou chave de API.</li>
+            <li><strong>Banco de Dados / Nuvem:</strong> Nenhum. O serviço é 100% stateless no servidor; na aplicação web os documentos ficam apenas no <code>localStorage</code> do navegador do usuário e podem ser exportados em <code>.json</code> ou <code>.pdf</code>.</li>
+            <li><strong>Autenticação &amp; CORS:</strong> Endpoints abertos com <code>Access-Control-Allow-Origin: *</code> e suporte a preflight <code>OPTIONS</code>.</li>
+            <li><strong>Schema Oficial:</strong> <code>genpop.document.v1</code> (suporta POPs institucionais e Manuais/Guias práticos).</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="api-endpoints">
+          <h2 id="api-endpoints">2. Endpoints da API HTTP (Base: https://pop.eipiai.uk/api)</h2>
+          <ul>
+            <li>
+              <strong><code>GET /api/health</code></strong> — Retorna status operacional, schema ativo (<code>genpop.document.v1</code>), lista de endpoints e links de descoberta (<code>openapi</code>, <code>mcp</code>, <code>docs</code>).
+            </li>
+            <li>
+              <strong><code>GET /api/templates</code></strong> — Lista os 4 modelos padrão (<code>blank</code>, <code>ti-infra</code>, <code>admin-rh</code>, <code>operacoes-atendimento</code>). Aceita query <code>?id=&lt;templateId&gt;</code> para retornar o envelope completo + Markdown de um modelo específico (retorna <code>404</code> se inexistente).
+            </li>
+            <li>
+              <strong><code>POST /api/pop</code></strong> — Recebe JSON parcial ou completo (<code>CreatePOPInput</code>), aplica normalização e gera <code>{ ok, filename, schema, envelope, markdown }</code>. Aceita <code>?download=true</code> para download direto com <code>Content-Disposition: attachment</code>. Retorna <code>400</code> para JSON inválido ou payload sem campos estruturais (<code>title</code>, <code>code</code> ou <code>steps</code>).
+            </li>
+            <li>
+              <strong><code>POST /api/validate</code></strong> — Valida um objeto <code>POPDocument</code> ou envelope <code>genpop.document.v1</code>, retornando <code>{ ok, valid, warnings, filename, envelope, markdown }</code> (<code>200</code>) ou <code>{ ok: false, valid: false, errors }</code> (<code>400</code>).
+            </li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="mcp-tools">
+          <h2 id="mcp-tools">3. MCP Server Local (stdio) &amp; 5 Tools</h2>
+          <p>
+            O servidor MCP roda localmente via <code>stdio</code> (<code>node e:/GenPoP/mcp/dist/index.mjs</code>), sem telemetria e com geração de PDF A4 vetorial via <code>@react-pdf/renderer</code>:
+          </p>
+          <ol>
+            <li><code>genpop_list_templates</code> — Parâmetro opcional <code>templateId</code> (<code>blank | ti-infra | admin-rh | operacoes-atendimento</code>).</li>
+            <li><code>genpop_create_pop</code> — Cria/normaliza POP com os campos de <code>POPDocument</code>, <code>templateId?</code> e gravação opcional em disco (<code>outputJsonPath?</code>).</li>
+            <li><code>genpop_validate_pop</code> — Valida via <code>inputJsonPath?</code>, <code>jsonText?</code> ou <code>document?</code>.</li>
+            <li><code>genpop_render_markdown</code> — Converte um POP validado em Markdown estruturado.</li>
+            <li><code>genpop_export_pdf</code> — Renderiza PDF A4 vetorial no caminho local informado em <code>outputPdfPath?</code>.</li>
+          </ol>
+        </section>
+
+        <section aria-labelledby="schema-doc">
+          <h2 id="schema-doc">4. Schema POPDocument (genpop.document.v1)</h2>
+          <p>Principais campos suportados pelo documento:</p>
+          <ul>
+            <li><code>documentType</code>: <code>'pop' | 'manual'</code> (padrão <code>'pop'</code>)</li>
+            <li><code>layoutId</code>: <code>'classic-institutional' | 'modern-cards' | 'manual-editorial' | 'manual-modern'</code></li>
+            <li><code>primaryColor</code>: string hex <code>#RRGGBB</code> (padrão <code>'#1E3A8A'</code>)</li>
+            <li><code>logoBase64</code>: <code>string | null</code> (Data URL PNG/JPEG)</li>
+            <li><code>organizationName</code>, <code>code</code> (padrão <code>'POP-001'</code>), <code>title</code>, <code>subtitle</code> (opcional para Manuais), <code>version</code> (padrão <code>'1.0'</code>), <code>status</code> (<code>'Rascunho' | 'Em Revisão' | 'Vigente' | 'Obsoleto'</code>), <code>effectiveDate</code>, <code>reviewDate</code>, <code>department</code>, <code>author</code>, <code>approver</code>, <code>classification</code></li>
+            <li><code>objective</code>, <code>applicability</code>, <code>prerequisites</code> (<code>string[]</code>)</li>
+            <li><code>steps</code>: lista de <code>{ id?, title, role?, action, substeps?: string[], callouts?: Array&lt;{ id?, type: 'warning' | 'example' | 'tip', content }&gt; }</code></li>
+            <li><code>exceptions</code>: lista de <code>{ id?, scenario, action, escalation }</code></li>
+            <li><code>completionCriteria</code>: string</li>
+          </ul>
+        </section>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

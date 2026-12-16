@@ -71,20 +71,32 @@ export const POP_CREATE_PARAMS: ParamSpec[] = [
       'Modelo inicial opcional usado como base antes de aplicar os campos enviados.',
   },
   {
+    name: 'documentType',
+    type: "'pop' | 'manual'",
+    defaultValue: '"pop"',
+    description:
+      'Define o modo do documento: POP institucional ou Manual/Guia prático.',
+  },
+  {
     name: 'code',
     type: 'string',
     defaultValue: '"POP-001"',
-    description: 'Código identificador único do procedimento (ex: POP-TI-001).',
+    description: 'Código identificador do documento (ex: POP-TI-001; opcional no modo Manual).',
   },
   {
     name: 'title',
     type: 'string',
     required: true,
-    description: 'Título institucional do Procedimento Operacional Padrão.',
+    description: 'Título institucional do Procedimento Operacional Padrão ou Manual.',
+  },
+  {
+    name: 'subtitle',
+    type: 'string',
+    description: 'Subtítulo ou resumo curto opcional para o cabeçalho editorial do Manual.',
   },
   {
     name: 'layoutId',
-    type: "'classic-institutional' | 'modern-cards'",
+    type: "'classic-institutional' | 'modern-cards' | 'manual-editorial' | 'manual-modern'",
     defaultValue: '"classic-institutional"',
     description: 'Template visual aplicado na geração do PDF A4.',
   },
