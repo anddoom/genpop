@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+  <link rel="shortcut icon" href="/favicon.svg?v=2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Política de Privacidade (LGPD) | GenPoP</title>
+  <meta name="description" content="Política de Privacidade e conformidade LGPD do GenPoP - PoPs e Manuais." />
+  <style>
+    :root{
+      --bg:#060606;
+      --panel:#0b0b0b;
+      --panel-2:#101010;
+      --line:#1f1f1f;
+      --line-2:#2a2a2a;
+      --text:#f3efe9;
+      --muted:#8b857f;
+      --soft:#5f5a55;
+      --accent:#f59d1a;
+      --accent-2:#ffb84d;
+      --max: 1040px;
+      --radius: 0px;
+      --shadow: 0 16px 40px rgba(0,0,0,.35);
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font:16px/1.75 "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      text-rendering:optimizeLegibility;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    a{
+      color:var(--accent);
+      text-decoration:none;
+    }
+    a:hover{color:var(--accent-2)}
+    a:focus-visible{
+      outline:2px solid var(--accent);
+      outline-offset:3px;
+    }
+
+    .skip{
+      position:absolute;
+      left:-9999px;
+      top:0;
+    }
+    .skip:focus{
+      left:16px;
+      top:16px;
+      z-index:999;
+      background:#fff;
+      color:#000;
+      padding:10px 14px;
+    }
+
+    .topbar{
+      height:60px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 18px;
+      border-bottom:1px solid var(--line);
+      background:linear-gradient(180deg, #090909, #070707);
+      position:sticky;
+      top:0;
+      z-index:10;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:0;
+    }
+
+    .mark{
+      width:32px;
+      height:32px;
+      border-radius:6px;
+      background:#ffffff;
+      color:#1e2e4e;
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+      flex:0 0 auto;
+      border:1px solid rgba(255,255,255,0.16);
+    }
+
+    .wordmark{
+      display:flex;
+      align-items:baseline;
+      gap:6px;
+      font-family:"Inter", system-ui, -apple-system, sans-serif;
+      letter-spacing:normal;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .wordmark .meta{
+      font-size:17px;
+      font-weight:600;
+      color:var(--text);
+    }
+    .wordmark .sub{
+      font-size:12px;
+      font-weight:500;
+      color:var(--muted);
+    }
+
+    .status{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      font-size:13px;
+      color:var(--muted);
+      white-space:nowrap;
+    }
+
+    .nav-btn{
+      color:#ffffff;
+      border:1px solid var(--line-2);
+      padding:5px 11px;
+      border-radius:4px;
+      font-size:13px;
+      background:var(--panel-2);
+      transition:border-color .15s ease, color .15s ease;
+    }
+    .nav-btn:hover{
+      border-color:var(--accent);
+      color:var(--accent-2);
+    }
+
+    .wrap{
+      max-width:var(--max);
+      margin:0 auto;
+      padding:42px 20px 72px;
+    }
+
+    .hero{
+      text-align:center;
+      padding:52px 16px 34px;
+      border-bottom:1px solid var(--line);
+      margin-bottom:24px;
+    }
+
+    .eyebrow{
+      display:inline-block;
+      font-size:11px;
+      letter-spacing:.34em;
+      text-transform:uppercase;
+      color:var(--muted);
+      margin-bottom:20px;
+    }
+
+    h1{
+      margin:0 0 14px;
+      font-family:"Cormorant Garamond","Times New Roman",serif;
+      font-style:italic;
+      font-size:clamp(2.4rem, 5vw, 4.3rem);
+      line-height:.95;
+      font-weight:600;
+      letter-spacing:-.02em;
+    }
+
+    .lede{
+      max-width:72ch;
+      margin:0 auto;
+      color:var(--muted);
+      font-size:15px;
+      letter-spacing:.02em;
+    }
+
+    .meta-row{
+      display:flex;
+      justify-content:center;
+      flex-wrap:wrap;
+      gap:10px 18px;
+      margin-top:16px;
+      font-size:11px;
+      letter-spacing:.26em;
+      text-transform:uppercase;
+      color:var(--soft);
+    }
+
+    .sheet{
+      border:1px solid var(--line);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.015), rgba(255,255,255,.005)),
+        var(--panel);
+      box-shadow:var(--shadow);
+    }
+
+    .toc{
+      padding:18px 20px;
+      border-bottom:1px solid var(--line);
+    }
+
+    .toc-title{
+      font-size:11px;
+      letter-spacing:.32em;
+      text-transform:uppercase;
+      color:var(--muted);
+      margin:0 0 14px;
+    }
+
+    .toc ol{
+      margin:0;
+      padding-left:18px;
+      color:var(--muted);
+      columns:2;
+      column-gap:36px;
+    }
+
+    .toc li{
+      break-inside:avoid;
+      margin:0 0 8px;
+    }
+
+    .toc a{
+      color:var(--text);
+    }
+    .toc a:hover{
+      color:var(--accent);
+    }
+
+    .doc{
+      padding:0;
+    }
+
+    .section{
+      padding:26px 22px;
+      border-top:1px solid var(--line);
+    }
+
+    .section:first-child{
+      border-top:0;
+    }
+
+    h2{
+      margin:0 0 14px;
+      font-family:"Cormorant Garamond","Times New Roman",serif;
+      font-style:italic;
+      font-weight:600;
+      font-size:1.95rem;
+      line-height:1.05;
+      letter-spacing:-.01em;
+    }
+
+    p{
+      margin:0 0 14px;
+      max-width:78ch;
+      color:var(--text);
+    }
+
+    .muted{
+      color:var(--muted);
+    }
+
+    ul{
+      margin:0;
+      padding-left:20px;
+      max-width:78ch;
+    }
+
+    li{
+      margin:0 0 10px;
+      color:var(--text);
+    }
+
+    .callout{
+      margin-top:18px;
+      padding:16px 18px;
+      border:1px solid var(--line-2);
+      background:var(--panel-2);
+      color:var(--muted);
+    }
+
+    .contact-grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:10px;
+      margin-top:14px;
+    }
+
+    .contact-item{
+      padding:14px 16px;
+      border:1px solid var(--line);
+      background:#0d0d0d;
+    }
+
+    .contact-label{
+      display:block;
+      font-size:11px;
+      letter-spacing:.28em;
+      text-transform:uppercase;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+
+    .contact-value{
+      font-size:15px;
+      color:var(--text);
+      word-break:break-word;
+    }
+
+    .footer{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:10px;
+      padding:14px 18px;
+      border-top:1px solid var(--line);
+      font-size:11px;
+      letter-spacing:.26em;
+      text-transform:uppercase;
+      color:var(--muted);
+    }
+
+    .footer strong{
+      color:var(--accent);
+    }
+
+    @media (max-width: 720px){
+      .wrap{
+        padding-inline:14px;
+      }
+      .hero{
+        padding-top:34px;
+      }
+      .toc ol{
+        columns:1;
+      }
+      .wordmark .sub{
+        display:none;
+      }
+      .status{
+        gap:8px;
+        font-size:12px;
+      }
+      .section{
+        padding:22px 16px;
+      }
+      h2{
+        font-size:1.65rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topbar">
+    <div class="brand" aria-label="GenPoP">
+      <div class="mark" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="152 240 624 624" width="32" height="32">
+          <path fill="#1e2e4e" d="M375 279h235c7 0 12 3 17 8l105 105c5 5 7 10 7 17v370c0 26-20 46-46 46H375c-27 0-47-20-47-46v-31h30v30c0 10 7 17 17 17h317c10 0 16-7 16-17V413h-64c-23 0-39-16-39-39v-64H375c-10 0-17 7-17 17v52h-30v-52c0-27 20-48 47-48"/>
+          <path fill="#1e2e4e" d="M328 410h33v87h-16c-37 0-68 31-68 68s31 67 68 67h13v86h-33l-13-36-32-16-27 22c-3 2-6 2-8 0l-25-26c-2-2-2-5 0-8l18-27-13-34-32-5c-2 0-4-2-4-5v-39c0-3 2-5 4-6l32-6 13-32-18-27c-2-3-2-6 0-8l26-25c2-2 5-2 8 0l27 17 31-13 7-30c1-3 4-4 9-4"/>
+          <g fill="#1e2e4e">
+            <circle cx="429" cy="478" r="22"/>
+            <circle cx="429" cy="571" r="22"/>
+            <circle cx="429" cy="664" r="22"/>
+          </g>
+          <path fill="#1e2e4e" d="M494 463h152c8 0 15 7 15 15s-7 15-15 15H494c-9 0-15-7-15-15s6-15 15-15m0 93h152c8 0 15 7 15 15s-7 15-15 15H494c-9 0-15-7-15-15s6-15 15-15m0 93h152c8 0 15 7 15 15s-7 15-15 15H494c-9 0-15-7-15-15s6-15 15-15"/>
+        </svg>
+      </div>
+      <div class="wordmark" aria-hidden="true">
+        <span class="meta">GenPoP</span>
+        <span class="sub">• PoPs e Manuais</span>
+      </div>
+    </div>
+
+    <div class="status">
+      <a class="nav-btn" href="/">Voltar para o GenPoP</a>
+      <a class="nav-btn" href="https://docs.pop.eipiai.uk/" target="_blank" rel="noopener noreferrer">Documentação</a>
+    </div>
+  </header>
+
+  <main id="conteudo" class="wrap">
+    <section class="hero">
+      <div class="eyebrow">DOCUMENTO OFICIAL • LGPD</div>
+      <h1>Política de Privacidade</h1>
+      <p class="lede">
+        A presente Política de Privacidade informa, de forma clara e transparente, como o GenPoP (PoPs e Manuais) trata informações relacionadas ao uso de sua aplicação web, documentação técnica e API stateless, em observância aos princípios da Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018 — LGPD).
+      </p>
+      <div class="meta-row">
+        <span>ÚLTIMA ATUALIZAÇÃO: 16 DE DEZEMBRO DE 2026</span>
+        <span>RESPONSÁVEL: ANDDOOM DEV</span>
+      </div>
+    </section>
+
+    <section class="sheet" aria-label="Política de Privacidade do GenPoP">
+      <nav class="toc" aria-label="Sumário">
+        <p class="toc-title">Índice</p>
+        <ol>
+          <li><a href="#identificacao">Identificação e Escopo</a></li>
+          <li><a href="#privacidade-design">Privacidade por Design (Local-First)</a></li>
+          <li><a href="#dados">Dados Pessoais e Coleta</a></li>
+          <li><a href="#processamento">Forma de Processamento</a></li>
+          <li><a href="#retencao">Armazenamento Local e Retenção</a></li>
+          <li><a href="#cookies">Cookies e Rastreamento</a></li>
+          <li><a href="#terceiros">Compartilhamento com Terceiros</a></li>
+          <li><a href="#base-legal">Base Legal e Direitos do Titular</a></li>
+          <li><a href="#seguranca">Segurança da Informação</a></li>
+          <li><a href="#api-mcp">API HTTP Stateless e MCP Local</a></li>
+          <li><a href="#menores">Menores de Idade</a></li>
+          <li><a href="#alteracoes">Alterações</a></li>
+          <li><a href="#contato">Contato</a></li>
+        </ol>
+      </nav>
+
+      <div class="doc">
+        <section class="section" id="identificacao">
+          <h2>1. Identificação e Escopo</h2>
+          <p>
+            Esta Política aplica-se ao acesso e uso do <strong>GenPoP</strong> em todas as suas interfaces, incluindo a aplicação web (<strong>pop.eipiai.uk</strong>), a documentação oficial (<strong>docs.pop.eipiai.uk</strong>), os endpoints da API HTTP (<strong>pop.eipiai.uk/api</strong>) e o servidor MCP local. O serviço é mantido e operado sob a responsabilidade do desenvolvedor (<strong>Anddoom DEV</strong>) por meio dos domínios <strong>eipiai.uk</strong> e <strong>anddoom.win</strong>.
+          </p>
+        </section>
+
+        <section class="section" id="privacidade-design">
+          <h2>2. Privacidade por Design (Local-First)</h2>
+          <p>
+            O GenPoP foi concebido sob a premissa de privacidade por design e arquitetura <em>local-first</em>. A criação, edição, organização de modelos, renderização visual e exportação em PDF ou JSON de POPs (Procedimentos Operacionais Padrão) e Manuais ocorrem diretamente no dispositivo do usuário, sem estrutura voltada à coleta, ao armazenamento centralizado ou à análise de documentos corporativos em servidores externos.
+          </p>
+        </section>
+
+        <section class="section" id="dados">
+          <h2>3. Dados Pessoais e Coleta</h2>
+          <p>
+            Em seu funcionamento ordinário, o GenPoP não coleta intencionalmente dados pessoais para a operação principal da ferramenta.
+          </p>
+          <ul>
+            <li>Não são exigidos cadastro, login, senha ou fornecimento de e-mail para utilizar a aplicação web.</li>
+            <li>Textos operacionais, nomes de responsáveis/aprovadores, logotipos carregados e arquivos <code>.json</code> ou <code>.pdf</code> produzidos na aplicação web permanecem sob controle exclusivo do usuário no próprio navegador, sem envio a bancos de dados em nuvem ou serviços de Inteligência Artificial.</li>
+            <li>Caso o usuário entre em contato espontaneamente por e-mail ou outro canal disponibilizado, os dados informados voluntariamente (como nome e endereço de e-mail) poderão ser utilizados exclusivamente para responder à solicitação apresentada.</li>
+          </ul>
+        </section>
+
+        <section class="section" id="processamento">
+          <h2>4. Forma de Processamento</h2>
+          <p>
+            A funcionalidade principal do GenPoP é executada localmente no ambiente do usuário.
+          </p>
+          <ul>
+            <li>Na aplicação web, toda a edição estruturada, geração do preview A4 e compilação vetorial do PDF ocorrem integralmente no navegador (<em>client-side</em>), no próprio dispositivo do usuário.</li>
+            <li>Ao utilizar o recurso de backup, os arquivos <code>.json</code> e <code>.pdf</code> são gerados localmente na memória do navegador e gravados diretamente nas pastas escolhidas pelo usuário.</li>
+            <li>Dados técnicos básicos de conexão HTTP, como endereço IP, informações de navegador, data e hora de acesso ou registros equivalentes de rede, podem ser tratados pelos provedores de infraestrutura, CDN e hospedagem (como a Cloudflare) conforme suas próprias políticas e práticas independentes de segurança e entrega de conteúdo.</li>
+          </ul>
+        </section>
+
+        <section class="section" id="retencao">
+          <h2>5. Armazenamento Local e Retenção</h2>
+          <p>
+            O GenPoP não mantém banco de dados persistente em servidor para armazenar documentos criados pelos usuários.
+          </p>
+          <p>
+            Para evitar perda acidental de trabalho durante a edição na aplicação web, os documentos, modelos personalizados, preferência de tema e proporção de tela são salvos exclusivamente no armazenamento local do próprio navegador (<code>localStorage</code>).
+          </p>
+          <p>
+            Esses dados nunca são sincronizados com servidores externos e podem ser excluídos a qualquer momento pelo próprio usuário dentro da biblioteca da ferramenta ou limpando os dados do site nas configurações do navegador.
+          </p>
+        </section>
+
+        <section class="section" id="cookies">
+          <h2>6. Cookies e Tecnologias de Rastreamento</h2>
+          <p>
+            A ferramenta não utiliza cookies de rastreamento, publicidade, identificadores entre sites ou mecanismos de <em>analytics</em> comportamental voltados à criação de perfis de usuários.
+          </p>
+          <p>
+            O armazenamento local técnico (<code>localStorage</code>) é utilizado unicamente para persistência offline no dispositivo do usuário, e eventuais mecanismos estritamente técnicos de borda podem ser empregados pela infraestrutura de rede exclusivamente para proteção contra abusos, estabilidade e entrega segura do site.
+          </p>
+        </section>
+
+        <section class="section" id="terceiros">
+          <h2>7. Compartilhamento com Terceiros</h2>
+          <p>
+            Não há compartilhamento, venda, cessão ou treinamento de modelos externos com os conteúdos, documentos ou logotipos inseridos no GenPoP.
+          </p>
+          <p>
+            Informações técnicas de tráfego HTTP e registros operacionais de infraestrutura permanecem sujeitos às políticas independentes dos respectivos provedores de hospedagem e rede (Cloudflare Pages / Workers).
+          </p>
+        </section>
+
+        <section class="section" id="base-legal">
+          <h2>8. Base Legal e Direitos do Titular</h2>
+          <p>
+            O GenPoP observa os princípios aplicáveis da LGPD (Lei nº 13.709/2018), especialmente finalidade, adequação, necessidade, livre acesso, transparência, prevenção e segurança.
+          </p>
+          <p>
+            Considerando que a plataforma não armazena em servidor os documentos produzidos nem mantém contas de usuários, o controle de acesso, correção, portabilidade (via exportação <code>.json</code> e <code>.pdf</code>) e eliminação dos documentos armazenados no navegador é exercido diretamente pelo próprio titular no seu dispositivo.
+          </p>
+          <p>
+            Para quaisquer dúvidas ou solicitações sobre dados eventualmente recebidos por contato direto, o usuário poderá utilizar o canal oficial indicado nesta Política.
+          </p>
+        </section>
+
+        <section class="section" id="seguranca">
+          <h2>9. Segurança da Informação</h2>
+          <p>
+            Embora a arquitetura <em>local-first</em> reduza drasticamente riscos de vazamento em trânsito ou exposição em bancos centralizados, o usuário é responsável pela segurança de seu próprio ambiente de execução, incluindo dispositivo, navegador, extensões instaladas, sistema operacional e rede utilizada.
+          </p>
+          <p>
+            Também cabe ao usuário manter cópias de segurança (<code>.json</code>) de seus procedimentos e validar informações corporativas sensíveis antes de distribuir ou publicar documentos exportados.
+          </p>
+        </section>
+
+        <section class="section" id="api-mcp">
+          <h2>10. API HTTP Stateless e MCP Local</h2>
+          <p>
+            Quando o usuário ou agente automatizado opta por utilizar a API HTTP pública (<code>pop.eipiai.uk/api</code>), os dados enviados em requisições <code>POST</code> são processados exclusivamente em memória na execução da função para validação ou normalização e devolvidos imediatamente na resposta, sem gravação em disco, fila ou banco de dados.
+          </p>
+          <p>
+            O servidor MCP local (<code>stdio</code>) executa inteiramente no ambiente controlado pelo próprio usuário, sem envio de telemetria ou retenção externa de conteúdo.
+          </p>
+        </section>
+
+        <section class="section" id="menores">
+          <h2>11. Menores de Idade</h2>
+          <p>
+            O GenPoP é uma ferramenta voltada à documentação operacional e corporativa e não coleta intencionalmente dados pessoais de menores de idade.
+          </p>
+          <p>
+            Por não exigir cadastro, qualquer tratamento incidental decorrente de contato voluntário seguirá integralmente as proteções legais aplicáveis.
+          </p>
+        </section>
+
+        <section class="section" id="alteracoes">
+          <h2>12. Alterações desta Política</h2>
+          <p>
+            Esta Política poderá ser atualizada a qualquer tempo para refletir melhorias técnicas, novos recursos ou adequações regulatórias.
+          </p>
+          <p>
+            A versão vigente estará sempre disponível nesta página oficial, com indicação da data da última atualização.
+          </p>
+        </section>
+
+        <section class="section" id="contato">
+          <h2>13. Contato</h2>
+          <p>
+            Para questões relacionadas à privacidade, conformidade LGPD ou comunicações sobre esta Política, disponibiliza-se o seguinte canal oficial:
+          </p>
+
+          <div class="contact-grid">
+            <div class="contact-item">
+              <span class="contact-label">Responsável</span>
+              <span class="contact-value">Anddoom DEV</span>
+            </div>
+            <div class="contact-item">
+              <span class="contact-label">E-mail</span>
+              <span class="contact-value"><a href="mailto:privacy@anddoom.win">privacy@anddoom.win</a></span>
+            </div>
+            <div class="contact-item">
+              <span class="contact-label">Aplicação Web</span>
+              <span class="contact-value"><a href="https://pop.eipiai.uk/" target="_blank" rel="noopener noreferrer">pop.eipiai.uk</a></span>
+            </div>
+            <div class="contact-item">
+              <span class="contact-label">Documentação</span>
+              <span class="contact-value"><a href="https://docs.pop.eipiai.uk/" target="_blank" rel="noopener noreferrer">docs.pop.eipiai.uk</a></span>
+            </div>
+          </div>
+
+          <div class="callout">
+            GenPoP — PoPs e Manuais • Política de Privacidade e LGPD oficial da aplicação.
+          </div>
+        </section>
+      </div>
+
+      <footer class="footer">
+        <span>ANDDOOM DEV</span>
+        <strong>GENPOP • LGPD</strong>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

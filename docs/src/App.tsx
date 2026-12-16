@@ -291,6 +291,14 @@ export function App() {
                     >
                       MCP Server
                     </button>
+                    <a
+                      href={`${WEB_APP_URL}/privacidade.html`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors"
+                    >
+                      Privacidade (LGPD)
+                    </a>
                   </nav>
                 </div>
               </footer>
