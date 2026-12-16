@@ -11,6 +11,8 @@ export function ContingencySection({
   document,
   onChange,
 }: ContingencySectionProps) {
+  const isManual = document.documentType === 'manual';
+
   const addException = () => {
     const nextItem: ExceptionItem = {
       id: createId('exc'),
@@ -40,7 +42,9 @@ export function ContingencySection({
       <div>
         <div className="flex items-center justify-between mb-2">
           <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-            Tabela de Contingência (&ldquo;Se der erro → Faça isso&rdquo;)
+            {isManual
+              ? 'Solução de Problemas & FAQ (Dúvidas Frequentes)'
+              : 'Tabela de Contingência (“Se der erro → Faça isso”)'}
           </label>
           <button
             type="button"
@@ -48,13 +52,15 @@ export function ContingencySection({
             className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" />
-            Adicionar cenário
+            {isManual ? 'Adicionar tópico' : 'Adicionar cenário'}
           </button>
         </div>
 
         {document.exceptions.length === 0 ? (
           <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-500 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-400">
-            Nenhum cenário de contingência cadastrado.
+            {isManual
+              ? 'Nenhum item de FAQ ou solução de problemas cadastrado.'
+              : 'Nenhum cenário de contingência cadastrado.'}
           </p>
         ) : (
           <div className="space-y-3">
@@ -65,7 +71,7 @@ export function ContingencySection({
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                    Cenário #{idx + 1}
+                    {isManual ? `Item #${idx + 1}` : `Cenário #${idx + 1}`}
                   </span>
                   <button
                     type="button"
@@ -79,7 +85,7 @@ export function ContingencySection({
 
                 <div>
                   <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-0.5">
-                    Falha / Cenário de Exceção
+                    {isManual ? 'Dúvida ou Problema Comum' : 'Falha / Cenário de Exceção'}
                   </label>
                   <input
                     type="text"
@@ -88,7 +94,11 @@ export function ContingencySection({
                     onChange={(e) =>
                       updateException(exc.id, { scenario: e.target.value })
                     }
-                    placeholder="Ex: Falha de autenticação ou sistema indisponível"
+                    placeholder={
+                      isManual
+                        ? 'Ex: Esqueci minha senha ou tela não carrega'
+                        : 'Ex: Falha de autenticação ou sistema indisponível'
+                    }
                     className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
                   />
                 </div>
@@ -96,7 +106,7 @@ export function ContingencySection({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
                     <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-0.5">
-                      Ação Imediata
+                      {isManual ? 'Solução / Como Resolver' : 'Ação Imediata'}
                     </label>
                     <textarea
                       rows={2}
@@ -105,13 +115,17 @@ export function ContingencySection({
                       onChange={(e) =>
                         updateException(exc.id, { action: e.target.value })
                       }
-                      placeholder="O que executar imediatamente..."
+                      placeholder={
+                        isManual
+                          ? 'Passo a passo para resolver...'
+                          : 'O que executar imediatamente...'
+                      }
                       className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
                     />
                   </div>
                   <div>
                     <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-300 mb-0.5">
-                      Escalonamento / Contato
+                      {isManual ? 'Suporte / Contato' : 'Escalonamento / Contato'}
                     </label>
                     <textarea
                       rows={2}
@@ -120,7 +134,11 @@ export function ContingencySection({
                       onChange={(e) =>
                         updateException(exc.id, { escalation: e.target.value })
                       }
-                      placeholder="Quem acionar (Ex: Plantão N2 / Gestor)"
+                      placeholder={
+                        isManual
+                          ? 'Ex: suporte@empresa.com ou Ramal 1200'
+                          : 'Quem acionar (Ex: Plantão N2 / Gestor)'
+                      }
                       className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
                     />
                   </div>
@@ -133,14 +151,20 @@ export function ContingencySection({
 
       <div>
         <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-          Critério de Conclusão e Registro de Evidências
+          {isManual
+            ? 'Considerações Finais & Canal de Suporte (Opcional)'
+            : 'Critério de Conclusão e Registro de Evidências'}
         </label>
         <textarea
           rows={3}
           data-editor-field="true"
           value={document.completionCriteria}
           onChange={(e) => onChange({ completionCriteria: e.target.value })}
-          placeholder="Descreva quando o procedimento é considerado concluído e onde armazenar evidências..."
+          placeholder={
+            isManual
+              ? 'Opcional: informe canais de atendimento, horários de suporte ou observações finais...'
+              : 'Descreva quando o procedimento é considerado concluído e onde armazenar evidências...'
+          }
           className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
         />
       </div>

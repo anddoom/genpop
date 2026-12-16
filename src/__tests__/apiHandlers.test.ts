@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { onRequest as docsMiddleware } from '../../docs/functions/_middleware';
+import { onRequestGet as mcpDiscoveryGet } from '../../functions/.well-known/mcp.json';
 import { onRequest as middleware } from '../../functions/api/_middleware';
 import type { PagesContext } from '../../functions/api/_shared';
 import { onRequestGet as healthGet } from '../../functions/api/health';
+import { onRequestGet as openApiGet } from '../../functions/api/openapi.json';
 import { onRequestPost as popPost } from '../../functions/api/pop';
 import { onRequestGet as templatesGet } from '../../functions/api/templates';
 import { onRequestPost as validatePost } from '../../functions/api/validate';
@@ -119,5 +122,36 @@ describe('Cloudflare Pages Functions API', () => {
     expect(warnBody.valid).toBe(true);
     expect(warnBody.warnings.length).toBeGreaterThanOrEqual(2);
     expect(popToMarkdown(warnBody.envelope.document)).toContain('# POP-X — Teste');
+  });
+
+  it('serves OpenAPI 3.1 spec, .well-known/mcp.json, and Accept: text/markdown negotiation', async () => {
+    const oaRes = await openApiGet();
+    expect(oaRes.status).toBe(200);
+    const oaBody = await oaRes.json();
+    expect(oaBody.openapi).toBe('3.1.0');
+    expect(oaBody.servers[0].url).toBe('https://pop.eipiai.uk/api');
+
+    const mcpRes = await mcpDiscoveryGet();
+    expect(mcpRes.status).toBe(200);
+    const mcpBody = await mcpRes.json();
+    expect(mcpBody.name).toBe('genpop-mcp');
+    expect(mcpBody.tools).toHaveLength(5);
+
+    const mdRes = await docsMiddleware({
+      request: new Request('https://docs.pop.eipiai.uk/', {
+        headers: { Accept: 'text/markdown' },
+      }),
+      next: async () => new Response('<html></html>', { status: 200 }),
+      env: {
+        ASSETS: {
+          fetch: async () =>
+            new Response('# GenPoP — Documentação Completa', { status: 200 }),
+        },
+      },
+    });
+    expect(mdRes.status).toBe(200);
+    expect(mdRes.headers.get('Content-Type')).toContain('text/markdown');
+    expect(mdRes.headers.get('Vary')).toBe('Accept');
+    expect(await mdRes.text()).toContain('# GenPoP');
   });
 });

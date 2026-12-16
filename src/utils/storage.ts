@@ -2,6 +2,7 @@ import { createTIInfraPOP } from '../data/templates';
 import type {
   CalloutType,
   DocumentStatus,
+  DocumentType,
   LayoutId,
   POPDocument,
   POPLibraryState,
@@ -10,7 +11,11 @@ import { createId } from './id';
 
 export const STORAGE_KEY = 'GenPoP:library:v1';
 
-const VALID_LAYOUTS: LayoutId[] = ['classic-institutional', 'modern-cards'];
+const POP_LAYOUTS: LayoutId[] = ['classic-institutional', 'modern-cards'];
+const MANUAL_LAYOUTS: LayoutId[] = ['manual-editorial', 'manual-modern'];
+const VALID_LAYOUTS: LayoutId[] = [...POP_LAYOUTS, ...MANUAL_LAYOUTS];
+
+const VALID_DOCUMENT_TYPES: DocumentType[] = ['pop', 'manual'];
 
 const VALID_STATUSES: DocumentStatus[] = [
   'Rascunho',
@@ -27,9 +32,29 @@ function isHexColor(value: unknown): value is string {
 
 export function normalizePOPDocument(raw: Partial<POPDocument>, forceNewId = false): POPDocument {
   const nowIso = new Date().toISOString();
-  const layoutId = VALID_LAYOUTS.includes(raw.layoutId as LayoutId)
+  const documentType: DocumentType = VALID_DOCUMENT_TYPES.includes(
+    raw.documentType as DocumentType
+  )
+    ? (raw.documentType as DocumentType)
+    : 'pop';
+
+  const rawLayout = VALID_LAYOUTS.includes(raw.layoutId as LayoutId)
     ? (raw.layoutId as LayoutId)
-    : 'classic-institutional';
+    : undefined;
+
+  let layoutId: LayoutId;
+  if (documentType === 'manual') {
+    layoutId =
+      rawLayout && MANUAL_LAYOUTS.includes(rawLayout)
+        ? rawLayout
+        : 'manual-editorial';
+  } else {
+    layoutId =
+      rawLayout && POP_LAYOUTS.includes(rawLayout)
+        ? rawLayout
+        : 'classic-institutional';
+  }
+
   const status = VALID_STATUSES.includes(raw.status as DocumentStatus)
     ? (raw.status as DocumentStatus)
     : 'Rascunho';
@@ -42,13 +67,25 @@ export function normalizePOPDocument(raw: Partial<POPDocument>, forceNewId = fal
   return {
     id: !forceNewId && typeof raw.id === 'string' && raw.id.trim() ? raw.id : createId('pop'),
     updatedAt: typeof raw.updatedAt === 'string' && raw.updatedAt ? raw.updatedAt : nowIso,
+    documentType,
     layoutId,
     primaryColor: isHexColor(raw.primaryColor) ? raw.primaryColor : '#1E3A8A',
     logoBase64,
     organizationName:
       typeof raw.organizationName === 'string' ? raw.organizationName : '',
-    code: typeof raw.code === 'string' ? raw.code : 'POP-001',
-    title: typeof raw.title === 'string' ? raw.title : 'Procedimento Operacional Padrão',
+    code:
+      typeof raw.code === 'string'
+        ? raw.code
+        : documentType === 'manual'
+          ? ''
+          : 'POP-001',
+    title:
+      typeof raw.title === 'string'
+        ? raw.title
+        : documentType === 'manual'
+          ? 'Manual Operacional'
+          : 'Procedimento Operacional Padrão',
+    subtitle: typeof raw.subtitle === 'string' ? raw.subtitle : '',
     version: typeof raw.version === 'string' ? raw.version : '1.0',
     status,
     effectiveDate:
@@ -144,11 +181,18 @@ export function saveLibraryToStorage(
 }
 
 export function clonePOPDocument(doc: POPDocument): POPDocument {
+  const isManual = doc.documentType === 'manual';
+  const nextCode = doc.code
+    ? `${doc.code}-COPIA`
+    : isManual
+      ? ''
+      : 'POP-COPIA';
+
   return normalizePOPDocument(
     {
       ...structuredClone(doc),
-      code: doc.code ? `${doc.code}-COPIA` : 'POP-COPIA',
-      title: doc.title ? `${doc.title} (Cópia)` : 'Cópia de POP',
+      code: nextCode,
+      title: doc.title ? `${doc.title} (Cópia)` : isManual ? 'Cópia de Manual' : 'Cópia de POP',
       status: 'Rascunho',
       updatedAt: new Date().toISOString(),
     },

@@ -1,0 +1,163 @@
+# GenPoP — Documentação Completa (API & MCP)
+
+- Web App: https://pop.eipiai.uk
+- Documentação: https://docs.pop.eipiai.uk
+- API Base URL: https://pop.eipiai.uk/api
+- OpenAPI 3.1: https://docs.pop.eipiai.uk/openapi.json
+- Manifesto MCP: https://pop.eipiai.uk/.well-known/mcp.json
+- Schema do documento: `genpop.document.v1`
+
+---
+
+## 1. Privacidade & Arquitetura
+
+- A **API HTTP** (`https://pop.eipiai.uk/api/*`) é **100% stateless**: recebe JSON, valida/normaliza em memória e devolve o envelope `genpop.document.v1` e Markdown sem persistir nenhum dado em banco de dados ou nuvem.
+- Autenticação: endpoints abertos com CORS habilitado (`Access-Control-Allow-Origin: *` e `OPTIONS` preflight).
+- Para gerar **PDF A4 vetorial real** diretamente por agentes no disco local (sem navegador), utilize o **MCP Server Local (`stdio`)**.
+
+---
+
+## 2. Endpoints da API HTTP
+
+### `GET /api/health`
+Retorna disponibilidade do serviço, schema ativo e endpoints suportados.
+
+Resposta `200 OK`:
+```json
+{
+  "ok": true,
+  "service": "genpop-api",
+  "schema": "genpop.document.v1",
+  "stateless": true,
+  "endpoints": [
+    "GET /api/health",
+    "GET /api/templates",
+    "POST /api/pop",
+    "POST /api/validate"
+  ]
+}
+```
+
+### `GET /api/templates`
+Lista os 4 modelos padrão ou retorna um modelo específico com `?id=<templateId>`.
+Valores de `id`: `blank`, `ti-infra`, `admin-rh`, `operacoes-atendimento`.
+
+Exemplo:
+```bash
+curl "https://pop.eipiai.uk/api/templates?id=ti-infra"
+```
+
+### `POST /api/pop`
+Cria e normaliza um POP completo ou parcial no formato oficial `genpop.document.v1`.
+Query opcional: `?download=true` (retorna o envelope diretamente com `Content-Disposition: attachment`).
+
+Exemplo:
+```bash
+curl -X POST "https://pop.eipiai.uk/api/pop" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "code": "POP-TI-042",
+    "title": "Rotação Trimestral de Chaves e Credenciais de Serviço",
+    "department": "Infraestrutura & Segurança",
+    "layoutId": "classic-institutional",
+    "primaryColor": "#1E3A8A",
+    "version": "1.0",
+    "status": "Vigente",
+    "author": "André Souza",
+    "approver": "Comitê de Segurança",
+    "prerequisites": ["Acesso autenticado ao cofre de segredos"],
+    "steps": [
+      {
+        "title": "Inventariar chaves elegíveis",
+        "role": "Analista SecOps",
+        "action": "Listar credenciais com idade superior a 90 dias.",
+        "substeps": ["Identificar serviços consumidores"],
+        "callouts": [
+          { "type": "warning", "content": "Nunca revogar a chave anterior antes da validação." }
+        ]
+      }
+    ],
+    "exceptions": [
+      {
+        "scenario": "Serviço falha após rotação",
+        "action": "Reativar chave anterior em contingência.",
+        "escalation": "Plantão N3"
+      }
+    ],
+    "completionCriteria": "Chave antiga revogada e serviços operando com status 200."
+  }'
+```
+
+Resposta `200 OK`:
+```json
+{
+  "ok": true,
+  "filename": "POP-TI-042_v1.0.json",
+  "schema": "genpop.document.v1",
+  "envelope": {
+    "schema": "genpop.document.v1",
+    "exportedAt": "2026-12-16T15:30:00.000Z",
+    "document": { "...": "POPDocument normalizado" }
+  },
+  "markdown": "# POP-TI-042 — Rotação Trimestral..."
+}
+```
+
+### `POST /api/validate`
+Valida um objeto `POPDocument` ou envelope `genpop.document.v1`, retornando `valid`, `warnings`, `envelope` normalizado e `markdown` (ou `400 Bad Request` com `errors`).
+
+---
+
+## 3. MCP Server Local (`stdio`)
+
+Para rodar localmente com Antigravity, Claude Desktop ou Cursor:
+
+```bash
+cd e:\GenPoP\mcp
+npm install
+npm run build
+```
+
+Configuração (`mcp_config.json`):
+```json
+{
+  "mcpServers": {
+    "genpop": {
+      "command": "node",
+      "args": ["e:/GenPoP/mcp/dist/index.mjs"]
+    }
+  }
+}
+```
+
+### Tools disponíveis
+1. `genpop_list_templates` — `{ templateId?: 'blank' | 'ti-infra' | 'admin-rh' | 'operacoes-atendimento' }`
+2. `genpop_create_pop` — Campos do `POPDocument` + `templateId?` + `outputJsonPath?`
+3. `genpop_validate_pop` — `{ inputJsonPath?, jsonText?, document? }`
+4. `genpop_render_markdown` — `{ inputJsonPath?, jsonText?, document? }`
+5. `genpop_export_pdf` — `{ inputJsonPath?, jsonText?, document?, outputPdfPath? }` (gera PDF A4 vetorial real em disco via `@react-pdf/renderer`, sem navegador)
+
+---
+
+## 4. Schema `POPDocument`
+
+- `layoutId`: `'classic-institutional' | 'modern-cards'` (padrão `'classic-institutional'`)
+- `primaryColor`: string hex `#RRGGBB` (padrão `'#1E3A8A'`)
+- `logoBase64`: `string | null` (Data URL PNG/JPEG)
+- `organizationName`: string (omitido no PDF quando vazio)
+- `code`: string (padrão `'POP-001'`)
+- `title`: string
+- `version`: string (padrão `'1.0'`)
+- `status`: `'Rascunho' | 'Em Revisão' | 'Vigente' | 'Obsoleto'`
+- `effectiveDate`: string `YYYY-MM-DD` (opcional)
+- `reviewDate`: string `YYYY-MM-DD` (opcional)
+- `department`: string
+- `author`: string
+- `approver`: string
+- `classification`: string (padrão `'Uso Interno'`)
+- `objective`: string (opcional)
+- `applicability`: string (opcional)
+- `prerequisites`: `string[]`
+- `steps`: `Array<{ id?: string, title: string, role?: string, action: string, substeps?: string[], callouts?: Array<{ id?: string, type: 'warning' | 'example' | 'tip', content: string }> }>`
+- `exceptions`: `Array<{ id?: string, scenario: string, action: string, escalation: string }>`
+- `completionCriteria`: string

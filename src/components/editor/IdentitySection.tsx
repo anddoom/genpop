@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import { ImagePlus, Trash2 } from 'lucide-react';
+import { BookOpen, ClipboardCheck, ImagePlus, Trash2 } from 'lucide-react';
 import { PRESET_PRIMARY_COLORS } from '../../data/presets';
-import type { LayoutId, POPDocument } from '../../types/pop';
+import type { DocumentType, LayoutId, POPDocument } from '../../types/pop';
 import { processLogoFileToBase64 } from '../../utils/image';
 
 interface IdentitySectionProps {
@@ -9,7 +9,7 @@ interface IdentitySectionProps {
   onChange: (patch: Partial<POPDocument>) => void;
 }
 
-const LAYOUT_OPTIONS: Array<{
+const POP_LAYOUT_OPTIONS: Array<{
   id: LayoutId;
   name: string;
   description: string;
@@ -26,9 +26,46 @@ const LAYOUT_OPTIONS: Array<{
   },
 ];
 
+const MANUAL_LAYOUT_OPTIONS: Array<{
+  id: LayoutId;
+  name: string;
+  description: string;
+}> = [
+  {
+    id: 'manual-editorial',
+    name: 'Editorial Limpo',
+    description: 'Cabeçalho aberto sem caixas quadradas, linha fina e leitura fluida.',
+  },
+  {
+    id: 'manual-modern',
+    name: 'Editorial com Faixa',
+    description: 'Faixa superior sutil, capítulos numerados (01, 02) e guia lateral.',
+  },
+];
+
 export function IdentitySection({ document, onChange }: IdentitySectionProps) {
   const logoInputRef = useRef<HTMLInputElement | null>(null);
   const [logoError, setLogoError] = useState<string | null>(null);
+
+  const documentType: DocumentType =
+    document.documentType === 'manual' ? 'manual' : 'pop';
+  const isManual = documentType === 'manual';
+  const layoutOptions = isManual ? MANUAL_LAYOUT_OPTIONS : POP_LAYOUT_OPTIONS;
+
+  const handleSwitchDocumentType = (nextType: DocumentType) => {
+    if (nextType === documentType) return;
+    if (nextType === 'manual') {
+      const nextLayout: LayoutId =
+        document.layoutId === 'manual-modern' ? 'manual-modern' : 'manual-editorial';
+      onChange({ documentType: 'manual', layoutId: nextLayout });
+      return;
+    }
+    const nextLayout: LayoutId =
+      document.layoutId === 'modern-cards'
+        ? 'modern-cards'
+        : 'classic-institutional';
+    onChange({ documentType: 'pop', layoutId: nextLayout });
+  };
 
   const handleLogoUpload = async (file: File) => {
     setLogoError(null);
@@ -42,13 +79,61 @@ export function IdentitySection({ document, onChange }: IdentitySectionProps) {
 
   return (
     <div className="space-y-4">
+      {/* Tipo de Documento */}
+      <div>
+        <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
+          Modo do Documento
+        </label>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => handleSwitchDocumentType('pop')}
+            className={`flex items-start gap-2 rounded-lg border p-2.5 text-left transition-all cursor-pointer ${
+              !isManual
+                ? 'border-blue-700 bg-blue-50/50 ring-1 ring-blue-700 dark:border-blue-500 dark:bg-blue-950/40 dark:ring-blue-500'
+                : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800/70 dark:hover:border-slate-600'
+            }`}
+          >
+            <ClipboardCheck className="h-4 w-4 shrink-0 mt-0.5 text-blue-700 dark:text-blue-400" />
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                POP Institucional
+              </p>
+              <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                Auditável com código, vigência e assinaturas.
+              </p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSwitchDocumentType('manual')}
+            className={`flex items-start gap-2 rounded-lg border p-2.5 text-left transition-all cursor-pointer ${
+              isManual
+                ? 'border-blue-700 bg-blue-50/50 ring-1 ring-blue-700 dark:border-blue-500 dark:bg-blue-950/40 dark:ring-blue-500'
+                : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800/70 dark:hover:border-slate-600'
+            }`}
+          >
+            <BookOpen className="h-4 w-4 shrink-0 mt-0.5 text-blue-700 dark:text-blue-400" />
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                Manual / Guia
+              </p>
+              <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                Visual editorial limpo sem caixas rígidas.
+              </p>
+            </div>
+          </button>
+        </div>
+      </div>
+
       {/* Layout Visual */}
       <div>
         <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
           Layout Visual (Template A4)
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {LAYOUT_OPTIONS.map((option) => {
+          {layoutOptions.map((option) => {
             const active = document.layoutId === option.id;
             return (
               <button

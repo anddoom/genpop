@@ -25,6 +25,113 @@ const labelClass =
   'block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1';
 
 export function HeaderSection({ document, onChange }: HeaderSectionProps) {
+  const isManual = document.documentType === 'manual';
+
+  if (isManual) {
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="sm:col-span-2">
+          <label className={labelClass}>Título do Manual</label>
+          <input
+            type="text"
+            data-editor-field="true"
+            value={document.title}
+            onChange={(e) => onChange({ title: e.target.value })}
+            placeholder="Ex: Manual do Usuário — Portal de Atendimento"
+            className={`${inputClass} py-2`}
+          />
+        </div>
+
+        <div className="sm:col-span-2">
+          <label className={labelClass}>
+            Subtítulo / Resumo{' '}
+            <span className="font-normal text-slate-500 dark:text-slate-400">
+              (Opcional)
+            </span>
+          </label>
+          <input
+            type="text"
+            data-editor-field="true"
+            value={document.subtitle ?? ''}
+            onChange={(e) => onChange({ subtitle: e.target.value })}
+            placeholder="Ex: Guia prático de utilização, fluxos diários e boas práticas"
+            className={inputClass}
+          />
+        </div>
+
+        <div>
+          <label className={labelClass}>
+            Organização / Marca{' '}
+            <span className="font-normal text-slate-500 dark:text-slate-400">
+              (Opcional)
+            </span>
+          </label>
+          <input
+            type="text"
+            data-editor-field="true"
+            value={document.organizationName}
+            onChange={(e) => onChange({ organizationName: e.target.value })}
+            placeholder="Nome da empresa ou projeto"
+            className={inputClass}
+          />
+        </div>
+
+        <div>
+          <label className={labelClass}>Área / Categoria</label>
+          <input
+            type="text"
+            data-editor-field="true"
+            value={document.department}
+            onChange={(e) => onChange({ department: e.target.value })}
+            placeholder="Ex: Produto & Suporte"
+            className={inputClass}
+          />
+        </div>
+
+        <div>
+          <label className={labelClass}>Autor / Equipe</label>
+          <input
+            type="text"
+            data-editor-field="true"
+            value={document.author}
+            onChange={(e) => onChange({ author: e.target.value })}
+            placeholder="Ex: Time de Operações"
+            className={inputClass}
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <div>
+            <label className={labelClass}>Versão</label>
+            <input
+              type="text"
+              value={document.version}
+              onChange={(e) => onChange({ version: e.target.value })}
+              placeholder="1.0"
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className={labelClass}>
+              Código{' '}
+              <span className="font-normal text-slate-500 dark:text-slate-400">
+                (Opcional)
+              </span>
+            </label>
+            <input
+              type="text"
+              data-editor-field="true"
+              value={document.code}
+              onChange={(e) => onChange({ code: e.target.value })}
+              placeholder="Ex: MAN-01"
+              className={`${inputClass} font-mono`}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <div className="sm:col-span-2">

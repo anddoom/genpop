@@ -28,6 +28,7 @@ type SectionKey =
   | 'contingency';
 
 export function EditorPanel({ document, onChange }: EditorPanelProps) {
+  const isManual = document.documentType === 'manual';
   const [openSections, setOpenSections] = useState<Record<SectionKey, boolean>>({
     identity: true,
     header: true,
@@ -45,7 +46,8 @@ export function EditorPanel({ document, onChange }: EditorPanelProps) {
       <div className="panel-scroll flex-1 overflow-y-auto p-4 space-y-3">
         <AccordionSection
           title="1. Identidade Visual & Layout"
-          subtitle="Template A4, cor institucional e logotipo"
+          subtitle="Modo (POP ou Manual), template A4, cor e logotipo"
+          badge={isManual ? 'Manual' : 'POP'}
           isOpen={openSections.identity}
           onToggle={() => toggle('identity')}
           icon={<Palette className="h-4 w-4" />}
@@ -54,9 +56,17 @@ export function EditorPanel({ document, onChange }: EditorPanelProps) {
         </AccordionSection>
 
         <AccordionSection
-          title="2. Cabeçalho Institucional"
-          subtitle="Código, versão, vigência, responsáveis e classificação"
-          badge={document.code || 'Sem código'}
+          title={isManual ? '2. Capa & Informações do Manual' : '2. Cabeçalho Institucional'}
+          subtitle={
+            isManual
+              ? 'Título, subtítulo, área, versão e autor'
+              : 'Código, versão, vigência, responsáveis e classificação'
+          }
+          badge={
+            isManual
+              ? `v${document.version || '1.0'}`
+              : document.code || 'Sem código'
+          }
           isOpen={openSections.header}
           onToggle={() => toggle('header')}
           icon={<Building2 className="h-4 w-4" />}
@@ -65,9 +75,13 @@ export function EditorPanel({ document, onChange }: EditorPanelProps) {
         </AccordionSection>
 
         <AccordionSection
-          title="3. Contexto Operacional"
-          subtitle="Objetivo e aplicabilidade (opcionais) e pré-requisitos"
-          badge={`${document.prerequisites.length} pré-req`}
+          title={isManual ? '3. Introdução & Requisitos' : '3. Contexto Operacional'}
+          subtitle={
+            isManual
+              ? 'Visão geral, público-alvo e o que preparar antes'
+              : 'Objetivo e aplicabilidade (opcionais) e pré-requisitos'
+          }
+          badge={`${document.prerequisites.length} ${isManual ? 'req' : 'pré-req'}`}
           isOpen={openSections.context}
           onToggle={() => toggle('context')}
           icon={<Compass className="h-4 w-4" />}
@@ -76,9 +90,13 @@ export function EditorPanel({ document, onChange }: EditorPanelProps) {
         </AccordionSection>
 
         <AccordionSection
-          title="4. Corpo do Procedimento"
-          subtitle="Etapas sequenciais reordenáveis, subpassos e alertas"
-          badge={`${document.steps.length} etapa(s)`}
+          title={isManual ? '4. Capítulos & Conteúdo' : '4. Corpo do Procedimento'}
+          subtitle={
+            isManual
+              ? 'Seções reordenáveis, tópicos, exemplos e avisos'
+              : 'Etapas sequenciais reordenáveis, subpassos e alertas'
+          }
+          badge={`${document.steps.length} ${isManual ? 'seção(ões)' : 'etapa(s)'}`}
           isOpen={openSections.steps}
           onToggle={() => toggle('steps')}
           icon={<ListOrdered className="h-4 w-4" />}
@@ -87,9 +105,13 @@ export function EditorPanel({ document, onChange }: EditorPanelProps) {
         </AccordionSection>
 
         <AccordionSection
-          title="5. Contingência e Encerramento"
-          subtitle="Tabela de exceções e critério de conclusão"
-          badge={`${document.exceptions.length} cenário(s)`}
+          title={isManual ? '5. FAQ & Encerramento' : '5. Contingência e Encerramento'}
+          subtitle={
+            isManual
+              ? 'Solução de problemas frequentes e canal de suporte'
+              : 'Tabela de exceções e critério de conclusão'
+          }
+          badge={`${document.exceptions.length} ${isManual ? 'tópico(s)' : 'cenário(s)'}`}
           isOpen={openSections.contingency}
           onToggle={() => toggle('contingency')}
           icon={<ShieldAlert className="h-4 w-4" />}

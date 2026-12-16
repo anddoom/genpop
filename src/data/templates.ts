@@ -1,4 +1,8 @@
-import type { POPDocument, POPTemplateOption } from '../types/pop';
+import type {
+  ManualTemplateOption,
+  POPDocument,
+  POPTemplateOption,
+} from '../types/pop';
 import { createId, getNextYearISO, getTodayISO } from '../utils/id';
 
 function baseDocument(overrides: Partial<POPDocument>): POPDocument {
@@ -407,5 +411,259 @@ export const POP_TEMPLATES: POPTemplateOption[] = [
     subtitle: 'Triagem de incidentes, checklists de SLA e escalonamento N1/N2.',
     badge: 'POP-OP-012',
     create: createOperacoesPOP,
+  },
+];
+
+export function createBlankManual(): POPDocument {
+  return baseDocument({
+    documentType: 'manual',
+    layoutId: 'manual-editorial',
+    primaryColor: '#1E3A8A',
+    organizationName: '',
+    code: '',
+    title: 'Manual Operacional',
+    subtitle: 'Guia prático de referência para consulta rápida da equipe',
+    version: '1.0',
+    department: 'Operações',
+    author: '',
+    approver: '',
+    effectiveDate: '',
+    reviewDate: '',
+    objective:
+      'Apresentar de forma clara e objetiva as orientações necessárias para operar o fluxo ou ferramenta descrita neste guia.',
+    applicability:
+      'Destinado a novos integrantes e colaboradores que utilizam este recurso no dia a dia.',
+    prerequisites: ['Conta de acesso ativa na plataforma'],
+    steps: [
+      {
+        id: createId('step'),
+        title: 'Visão Geral & Primeiros Passos',
+        role: 'Introdução',
+        action:
+          'Descreva aqui como iniciar o uso, onde acessar o sistema ou preparar o ambiente antes da operação.',
+        substeps: [
+          'Acessar o portal oficial com suas credenciais corporativas',
+          'Conferir as permissões iniciais do seu perfil',
+        ],
+        callouts: [
+          {
+            id: createId('callout'),
+            type: 'tip',
+            content:
+              'Você pode reordenar os capítulos arrastando pelo ícone lateral ou incluir exemplos práticos abaixo de cada seção.',
+          },
+        ],
+      },
+    ],
+    exceptions: [
+      {
+        id: createId('exc'),
+        scenario: 'Não consigo acessar com meu usuário padrão',
+        action:
+          'Utilize a opção de redefinição de senha na tela inicial ou limpe o cache do navegador.',
+        escalation: 'Suporte Interno',
+      },
+    ],
+    completionCriteria:
+      'Em caso de dúvidas não cobertas neste manual, acione o canal oficial de suporte da área responsável.',
+  });
+}
+
+export function createSistemaManual(): POPDocument {
+  return baseDocument({
+    documentType: 'manual',
+    layoutId: 'manual-editorial',
+    primaryColor: '#0F766E',
+    organizationName: '',
+    code: 'MAN-SYS-01',
+    title: 'Manual do Usuário — Sistema de Gestão',
+    subtitle: 'Guia completo de navegação, cadastros e emissão de relatórios',
+    version: '2.0',
+    department: 'Produto & Tecnologia',
+    author: 'Equipe de Produto',
+    approver: '',
+    effectiveDate: '',
+    reviewDate: '',
+    objective:
+      'Capacitar usuários finais a utilizarem os principais módulos do sistema com autonomia, reduzindo erros operacionais e dúvidas recorrentes.',
+    applicability:
+      'Todos os usuários com perfil Operador, Supervisor ou Administrador.',
+    prerequisites: [
+      'Navegador atualizado (Chrome, Edge ou Firefox)',
+      'Credenciais corporativas com autenticação em dois fatores (MFA)',
+    ],
+    steps: [
+      {
+        id: createId('step'),
+        title: 'Acesso e Navegação Principal',
+        role: 'Primeiros Passos',
+        action:
+          'Ao autenticar no portal, o menu lateral esquerdo concentra os módulos disponíveis conforme o seu nível de permissão.',
+        substeps: [
+          'Acesse o endereço interno do sistema e informe seu e-mail corporativo',
+          'Valide o código MFA exibido no aplicativo autenticador',
+          'Utilize a barra superior para alternar entre unidades ou buscar registros rapidamente',
+        ],
+        callouts: [
+          {
+            id: createId('callout'),
+            type: 'tip',
+            content:
+              'Pressione Ctrl + K em qualquer tela para abrir a busca rápida de módulos e cadastros.',
+          },
+        ],
+      },
+      {
+        id: createId('step'),
+        title: 'Cadastro e Fluxo de Aprovação',
+        role: 'Módulo Operacional',
+        action:
+          'Novos registros entram inicialmente como Rascunho e ficam disponíveis para revisão antes da confirmação definitiva.',
+        substeps: [
+          'Clique em "Novo Registro" no canto superior direito da listagem',
+          'Preencha os campos obrigatórios destacados e anexe os documentos de suporte',
+          'Clique em "Enviar para Validação" para encaminhar ao responsável',
+        ],
+        callouts: [
+          {
+            id: createId('callout'),
+            type: 'warning',
+            content:
+              'Registros confirmados não podem ser editados diretamente; caso precise corrigir dados, utilize a função "Retificar".',
+          },
+        ],
+      },
+      {
+        id: createId('step'),
+        title: 'Exportação de Relatórios e Filtros',
+        role: 'Relatórios',
+        action:
+          'A aba de Relatórios permite aplicar filtros combinados por período, status e responsável, exportando em PDF ou CSV.',
+        substeps: [
+          'Selecione o intervalo de datas desejado antes de gerar a consulta',
+          'Salve filtros recorrentes em "Minhas Visões" para reutilizar semanalmente',
+        ],
+        callouts: [
+          {
+            id: createId('callout'),
+            type: 'example',
+            content: 'Filtro rápido recomendado: status:ativo periodo:ultimos-30-dias',
+          },
+        ],
+      },
+    ],
+    exceptions: [
+      {
+        id: createId('exc'),
+        scenario: 'Tela exibindo "Acesso negado" em um módulo específico',
+        action:
+          'Verifique com seu gestor se o perfil correspondente foi atribuído ao seu usuário e faça logout/login novamente.',
+        escalation: 'suporte-ti@empresa.local',
+      },
+      {
+        id: createId('exc'),
+        scenario: 'Relatório demorando para baixar em períodos longos',
+        action:
+          'Reduza o intervalo para no máximo 90 dias por exportação ou utilize o agendamento em segundo plano.',
+        escalation: 'Central de Ajuda',
+      },
+    ],
+    completionCriteria:
+      'Suporte disponível em dias úteis das 08h às 18h pelo portal interno de atendimento.',
+  });
+}
+
+export function createOnboardingManual(): POPDocument {
+  return baseDocument({
+    documentType: 'manual',
+    layoutId: 'manual-modern',
+    primaryColor: '#1E3A8A',
+    organizationName: '',
+    code: '',
+    title: 'Manual de Onboarding — Boas-vindas à Equipe',
+    subtitle: 'Roteiro prático da primeira semana, ferramentas e rituais do time',
+    version: '1.0',
+    department: 'Pessoas & Cultura',
+    author: 'Coordenação de Operações',
+    approver: '',
+    effectiveDate: '',
+    reviewDate: '',
+    objective:
+      'Guiar novos integrantes nos primeiros dias de trabalho, centralizando acessos essenciais, rituais de comunicação e pontos de apoio.',
+    applicability:
+      'Novos colaboradores e gestores responsáveis pelo acompanhamento de integração.',
+    prerequisites: [
+      'E-mail corporativo ativado e acesso ao chat interno',
+      'Equipamento configurado com VPN e gestor de senhas',
+    ],
+    steps: [
+      {
+        id: createId('step'),
+        title: 'Configuração Inicial na Primeira Semana',
+        role: 'Dia 1 a 3',
+        action:
+          'Priorize a ativação de todas as contas corporativas e a validação dos acessos com seu padrinho/mentor de onboarding.',
+        substeps: [
+          'Ativar MFA no e-mail e no repositório de documentação interna',
+          'Participar da reunião de boas-vindas e alinhamento de expectativas com a liderança',
+          'Configurar assinatura de e-mail e foto do perfil nos canais internos',
+        ],
+        callouts: [
+          {
+            id: createId('callout'),
+            type: 'tip',
+            content:
+              'Anote todas as dúvidas dos primeiros dias em um bloco único para revisar no check-in de sexta-feira.',
+          },
+        ],
+      },
+      {
+        id: createId('step'),
+        title: 'Rituais, Canais e Boas Práticas',
+        role: 'Rotina do Time',
+        action:
+          'Utilizamos comunicação assíncrona como padrão para decisões documentadas e alinhamentos rápidos para desbloqueios.',
+        substeps: [
+          'Daily / Check-in matinal: atualização objetiva de prioridades e bloqueios',
+          'Solicitações formais devem sempre gerar um registro no portal de demandas',
+        ],
+        callouts: [],
+      },
+    ],
+    exceptions: [
+      {
+        id: createId('exc'),
+        scenario: 'Licença de ferramenta pendente após o segundo dia',
+        action:
+          'Sinalize imediatamente no canal de onboarding marcando seu gestor direto para priorização.',
+        escalation: 'Pessoas & TI',
+      },
+    ],
+    completionCriteria:
+      'Ao final dos 15 primeiros dias, revise este roteiro com sua liderança para confirmar que todos os acessos e entregas iniciais estão completos.',
+  });
+}
+
+export const MANUAL_TEMPLATES: ManualTemplateOption[] = [
+  {
+    id: 'manual-blank',
+    name: 'Manual em Branco',
+    subtitle: 'Estrutura editorial limpa, sem caixas quadradas ou campos burocráticos.',
+    badge: 'Base Limpa',
+    create: createBlankManual,
+  },
+  {
+    id: 'manual-sistema',
+    name: 'Manual de Sistema / Software',
+    subtitle: 'Capítulos de navegação, fluxo operacional, atalhos e FAQ de suporte.',
+    badge: 'Guia de Uso',
+    create: createSistemaManual,
+  },
+  {
+    id: 'manual-onboarding',
+    name: 'Manual de Onboarding / Equipe',
+    subtitle: 'Layout com faixa superior, capítulos numerados (01, 02) e roteiro inicial.',
+    badge: 'Playbook',
+    create: createOnboardingManual,
   },
 ];

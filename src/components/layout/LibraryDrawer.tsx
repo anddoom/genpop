@@ -38,10 +38,10 @@ export function LibraryDrawer({
               id="library-drawer-title"
               className="text-base font-bold text-slate-900 dark:text-slate-100"
             >
-              Meus POPs (LocalStorage)
+              Meus Documentos (LocalStorage)
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Armazenados apenas neste navegador • Nenhuma sincronização em nuvem
+              POPs e Manuais armazenados apenas neste navegador • Zero nuvem
             </p>
           </div>
           <button
@@ -64,7 +64,7 @@ export function LibraryDrawer({
             className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 transition-colors cursor-pointer"
           >
             <FilePlus2 className="h-3.5 w-3.5" />
-            Criar novo POP a partir de modelo
+            Criar novo documento a partir de modelo
           </button>
         </div>
 
@@ -100,14 +100,25 @@ export function LibraryDrawer({
                     }}
                     className="flex-1 text-left cursor-pointer"
                   >
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <span
                         className="inline-block h-2.5 w-2.5 rounded-full shrink-0"
                         style={{ backgroundColor: doc.primaryColor || '#1E3A8A' }}
                       />
-                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                        {doc.code || 'SEM-CÓDIGO'}
+                      <span
+                        className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                          doc.documentType === 'manual'
+                            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                            : 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+                        }`}
+                      >
+                        {doc.documentType === 'manual' ? 'Manual' : 'POP'}
                       </span>
+                      {(doc.code || doc.documentType !== 'manual') && (
+                        <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                          {doc.code || 'SEM-CÓDIGO'}
+                        </span>
+                      )}
                       <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                         v{doc.version || '1.0'}
                       </span>
@@ -119,10 +130,14 @@ export function LibraryDrawer({
                       )}
                     </div>
                     <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100 line-clamp-2">
-                      {doc.title || 'POP sem título'}
+                      {doc.title ||
+                        (doc.documentType === 'manual'
+                          ? 'Manual sem título'
+                          : 'POP sem título')}
                     </p>
                     <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                      {doc.department || 'Sem departamento'} • {doc.steps.length} etapa(s)
+                      {doc.department || 'Sem área'} • {doc.steps.length}{' '}
+                      {doc.documentType === 'manual' ? 'seção(ões)' : 'etapa(s)'}
                       {updatedLabel ? ` • Atualizado ${updatedLabel}` : ''}
                     </p>
                   </button>

@@ -1,14 +1,26 @@
 import { useState } from 'react';
-import { BookmarkCheck, BookmarkPlus, FileText, Trash2, X } from 'lucide-react';
-import { POP_TEMPLATES } from '../../data/templates';
-import type { CustomPOPTemplate, POPDocument, TemplateId } from '../../types/pop';
+import {
+  BookmarkCheck,
+  BookmarkPlus,
+  BookOpen,
+  FileText,
+  Trash2,
+  X,
+} from 'lucide-react';
+import { MANUAL_TEMPLATES, POP_TEMPLATES } from '../../data/templates';
+import type {
+  CustomPOPTemplate,
+  ManualTemplateId,
+  POPDocument,
+  TemplateId,
+} from '../../types/pop';
 
 interface TemplateModalProps {
   startInSaveMode?: boolean;
   activeDocument: POPDocument;
   customTemplates: CustomPOPTemplate[];
   onClose: () => void;
-  onSelectTemplate: (templateId: TemplateId) => void;
+  onSelectTemplate: (templateId: TemplateId | ManualTemplateId) => void;
   onSelectCustomTemplate: (customTemplateId: string) => void;
   onSaveCurrentAsTemplate: (name: string, subtitle?: string) => void;
   onDeleteCustomTemplate: (customTemplateId: string) => void;
@@ -54,10 +66,10 @@ export function TemplateModal({
               id="template-modal-title"
               className="text-base font-bold text-slate-900 dark:text-slate-100"
             >
-              Modelos de POP
+              Modelos de Documento
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Crie um novo POP a partir de um modelo ou salve o documento atual como modelo local.
+              Crie um novo POP institucional ou Manual prático, ou salve o documento atual como modelo.
             </p>
           </div>
           <button
@@ -171,7 +183,7 @@ export function TemplateModal({
                           backgroundColor: tpl.snapshot.primaryColor || '#1E3A8A',
                         }}
                       >
-                        POP
+                        {tpl.snapshot.documentType === 'manual' ? 'MAN' : 'POP'}
                       </span>
                       <div className="flex items-center gap-1">
                         <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
@@ -209,10 +221,45 @@ export function TemplateModal({
             </div>
           )}
 
-          {/* Seção: Modelos Padrão */}
+          {/* Seção: Modelos de Manual */}
           <div>
             <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-              Modelos Padrão
+              Modelos de Manual / Guia Prático
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {MANUAL_TEMPLATES.map((tpl) => (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  onClick={() => {
+                    onSelectTemplate(tpl.id);
+                    onClose();
+                  }}
+                  className="group flex flex-col items-start text-left rounded-xl border border-slate-200 bg-white p-4 hover:border-blue-600 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-500 transition-all cursor-pointer"
+                >
+                  <div className="flex w-full items-center justify-between gap-2 mb-2">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700 group-hover:bg-blue-50 group-hover:text-blue-700 dark:bg-slate-800 dark:text-slate-300 dark:group-hover:bg-blue-950 dark:group-hover:text-blue-300">
+                      <BookOpen className="h-4 w-4" />
+                    </span>
+                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                      {tpl.badge}
+                    </span>
+                  </div>
+                  <h4 className="text-sm font-semibold text-slate-900 group-hover:text-blue-800 dark:text-slate-100 dark:group-hover:text-blue-300">
+                    {tpl.name}
+                  </h4>
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                    {tpl.subtitle}
+                  </p>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Seção: Modelos Padrão de POP */}
+          <div>
+            <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+              Modelos de POP Institucional
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {POP_TEMPLATES.map((tpl) => (

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { AppTheme } from '../../hooks/useAppTheme';
 import type { POPDocument } from '../../types/pop';
+import { BrandLogo } from '../BrandLogo';
 
 export type WorkspaceViewMode = 'split' | 'editor' | 'preview';
 
@@ -72,20 +73,15 @@ export function TopToolbar({
     <header className="no-print sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200 bg-white px-4 py-2.5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
       {/* Marca */}
       <div className="flex items-center gap-3 min-w-0">
-        <div
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white font-bold text-sm shadow-xs"
-          style={{ backgroundColor: activeDocument.primaryColor || '#1E3A8A' }}
-          aria-hidden="true"
-        >
-          POP
-        </div>
+        <BrandLogo className="h-9 w-9 shrink-0" />
         <div className="min-w-0">
           <h1 className="text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100 truncate">
             GenPoP
           </h1>
           <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
             <span className="font-semibold text-slate-700 dark:text-slate-200">
-              {activeDocument.code || 'SEM-CÓDIGO'}
+              {activeDocument.code ||
+                (activeDocument.documentType === 'manual' ? 'Manual' : 'SEM-CÓDIGO')}
             </span>{' '}
             • v{activeDocument.version || '1.0'} • {savedTimeLabel}
           </p>

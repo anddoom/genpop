@@ -21,6 +21,7 @@ interface SortableStepCardProps {
   index: number;
   total: number;
   primaryColor: string;
+  isManual?: boolean;
   onUpdate: (patch: Partial<StepBlock>) => void;
   onMove: (fromIndex: number, toIndex: number) => void;
   onRemove: () => void;
@@ -55,6 +56,7 @@ export function SortableStepCard({
   index,
   total,
   primaryColor,
+  isManual = false,
   onUpdate,
   onMove,
   onRemove,
@@ -154,7 +156,7 @@ export function SortableStepCard({
               <ChevronDown className="h-3.5 w-3.5 text-slate-400 shrink-0" />
             )}
             <span className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
-              {step.title.trim() || `Etapa ${index + 1} (sem título)`}
+              {step.title.trim() || `${isManual ? 'Seção' : 'Etapa'} ${index + 1} (sem título)`}
             </span>
           </button>
         </div>
@@ -198,28 +200,32 @@ export function SortableStepCard({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div className="sm:col-span-2">
               <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                Título da Etapa
+                {isManual ? 'Título do Capítulo / Seção' : 'Título da Etapa'}
               </label>
               <input
                 type="text"
                 data-editor-field="true"
                 value={step.title}
                 onChange={(e) => onUpdate({ title: e.target.value })}
-                placeholder="Ex: Validar aprovação formal no chamado"
+                placeholder={
+                  isManual
+                    ? 'Ex: Primeiro acesso e configuração do perfil'
+                    : 'Ex: Validar aprovação formal no chamado'
+                }
                 className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
               />
             </div>
 
             <div>
               <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                Responsável (Opcional)
+                {isManual ? 'Tag / Módulo (Opcional)' : 'Responsável (Opcional)'}
               </label>
               <input
                 type="text"
                 data-editor-field="true"
                 value={step.role ?? ''}
                 onChange={(e) => onUpdate({ role: e.target.value })}
-                placeholder="Ex: Analista N1"
+                placeholder={isManual ? 'Ex: Módulo Financeiro' : 'Ex: Analista N1'}
                 className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
               />
             </div>
@@ -227,23 +233,27 @@ export function SortableStepCard({
 
           <div>
             <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
-              Descrição Detalhada da Ação
+              {isManual ? 'Conteúdo / Instruções' : 'Descrição Detalhada da Ação'}
             </label>
             <textarea
               rows={3}
               data-editor-field="true"
               value={step.action}
               onChange={(e) => onUpdate({ action: e.target.value })}
-              placeholder="Descreva exatamente o que deve ser feito nesta etapa..."
+              placeholder={
+                isManual
+                  ? 'Explique de forma clara como utilizar ou executar esta seção...'
+                  : 'Descreva exatamente o que deve ser feito nesta etapa...'
+              }
               className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
             />
           </div>
 
-          {/* Subpassos */}
+          {/* Subpassos / Tópicos */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-                Subpassos ({step.substeps.length})
+                {isManual ? 'Tópicos / Itens' : 'Subpassos'} ({step.substeps.length})
               </span>
               <button
                 type="button"
@@ -251,7 +261,7 @@ export function SortableStepCard({
                 className="inline-flex items-center gap-1 rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 cursor-pointer"
               >
                 <Plus className="h-3 w-3" />
-                Subpasso
+                {isManual ? 'Tópico' : 'Subpasso'}
               </button>
             </div>
 

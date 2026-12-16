@@ -157,6 +157,28 @@ export function PdfSignatureBlock({ document }: { document: POPDocument }) {
 }
 
 export function PdfRunningFooter({ document }: { document: POPDocument }) {
+  const isManual = document.documentType === 'manual';
+
+  if (isManual) {
+    const leftParts = [
+      document.title.trim() || 'Manual Operacional',
+      document.code.trim() || null,
+      `v${document.version || '1.0'}`,
+    ].filter(Boolean);
+
+    return (
+      <View fixed style={sharedStyles.footer}>
+        <Text style={sharedStyles.footerText}>{leftParts.join(' • ')}</Text>
+        <Text
+          style={sharedStyles.footerText}
+          render={({ pageNumber, totalPages }) =>
+            `Página ${pageNumber} de ${totalPages}`
+          }
+        />
+      </View>
+    );
+  }
+
   const dateParts: string[] = [];
   if (document.effectiveDate.trim()) {
     dateParts.push(`Vigência: ${formatDateBR(document.effectiveDate)}`);

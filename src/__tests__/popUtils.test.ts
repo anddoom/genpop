@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { POP_TEMPLATES } from '../data/templates';
+import { MANUAL_TEMPLATES, POP_TEMPLATES } from '../data/templates';
 import {
   buildSafeJsonFilename,
   parsePOPFromJson,
   serializePOPToJson,
 } from '../utils/jsonFile';
+import { popToMarkdown } from '../utils/markdown';
 import {
   STORAGE_KEY,
   clonePOPDocument,
@@ -107,5 +108,27 @@ describe('LocalStorage Library & Normalization', () => {
     const copy = clonePOPDocument(POP_TEMPLATES[3].create());
     expect(copy.code).toContain('-COPIA');
     expect(copy.status).toBe('Rascunho');
+  });
+
+  it('supports Manual templates, normalization, filenames, and Markdown output', () => {
+    expect(MANUAL_TEMPLATES).toHaveLength(3);
+    const manual = MANUAL_TEMPLATES[0].create();
+    expect(manual.documentType).toBe('manual');
+    expect(manual.layoutId).toBe('manual-editorial');
+    expect(buildSafeJsonFilename(manual)).toBe('MANUAL-OPERACIONAL_v1.0.json');
+
+    const normalizedManual = normalizePOPDocument({
+      documentType: 'manual',
+      title: 'Guia de Uso',
+      subtitle: 'Resumo rápido',
+      layoutId: 'classic-institutional',
+    });
+    expect(normalizedManual.documentType).toBe('manual');
+    expect(normalizedManual.layoutId).toBe('manual-editorial');
+    expect(normalizedManual.subtitle).toBe('Resumo rápido');
+
+    const md = popToMarkdown(manual);
+    expect(md).toContain('# Manual Operacional');
+    expect(md).toContain('## 4. Conteúdo do Manual');
   });
 });

@@ -2,6 +2,7 @@ import { POP_TEMPLATES } from '../data/templates';
 import type {
   CalloutType,
   DocumentStatus,
+  DocumentType,
   LayoutId,
   POPDocument,
   TemplateId,
@@ -12,12 +13,14 @@ import { normalizePOPDocument } from './storage';
 
 export interface CreatePOPInput {
   templateId?: TemplateId;
+  documentType?: DocumentType;
   layoutId?: LayoutId;
   primaryColor?: string;
   logoBase64?: string | null;
   organizationName?: string;
   code?: string;
   title?: string;
+  subtitle?: string;
   version?: string;
   status?: DocumentStatus;
   effectiveDate?: string;
@@ -96,6 +99,7 @@ export function createPOPFromInput(input: CreatePOPInput): {
 
   const merged: Partial<POPDocument> = {
     ...baseRaw,
+    ...(input.documentType !== undefined ? { documentType: input.documentType } : {}),
     ...(input.layoutId !== undefined ? { layoutId: input.layoutId } : {}),
     ...(input.primaryColor !== undefined ? { primaryColor: input.primaryColor } : {}),
     ...(input.logoBase64 !== undefined ? { logoBase64: input.logoBase64 } : {}),
@@ -104,6 +108,7 @@ export function createPOPFromInput(input: CreatePOPInput): {
       : {}),
     ...(input.code !== undefined ? { code: input.code } : {}),
     ...(input.title !== undefined ? { title: input.title } : {}),
+    ...(input.subtitle !== undefined ? { subtitle: input.subtitle } : {}),
     ...(input.version !== undefined ? { version: input.version } : {}),
     ...(input.status !== undefined ? { status: input.status } : {}),
     ...(input.effectiveDate !== undefined ? { effectiveDate: input.effectiveDate } : {}),
@@ -230,10 +235,12 @@ export function validatePOPPayload(rawPayload: unknown):
   if (
     typeof candidate.layoutId === 'string' &&
     candidate.layoutId !== 'classic-institutional' &&
-    candidate.layoutId !== 'modern-cards'
+    candidate.layoutId !== 'modern-cards' &&
+    candidate.layoutId !== 'manual-editorial' &&
+    candidate.layoutId !== 'manual-modern'
   ) {
     warnings.push(
-      `Layout "${candidate.layoutId}" não reconhecido; aplicado "classic-institutional".`
+      `Layout "${candidate.layoutId}" não reconhecido; aplicado layout padrão do documento.`
     );
   }
 

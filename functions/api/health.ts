@@ -6,11 +6,16 @@ export async function onRequestGet(): Promise<Response> {
     service: 'genpop-api',
     schema: 'genpop.document.v1',
     stateless: true,
+    docs: 'https://docs.pop.eipiai.uk',
+    llmsTxt: 'https://docs.pop.eipiai.uk/llms.txt',
+    openapi: 'https://pop.eipiai.uk/api/openapi.json',
+    mcpDiscovery: 'https://pop.eipiai.uk/.well-known/mcp.json',
     endpoints: [
       'GET /api/health',
       'GET /api/templates',
       'POST /api/pop',
       'POST /api/validate',
+      'GET /api/openapi.json',
     ],
   });
 }

@@ -1,4 +1,10 @@
-export type LayoutId = 'classic-institutional' | 'modern-cards';
+export type DocumentType = 'pop' | 'manual';
+
+export type LayoutId =
+  | 'classic-institutional'
+  | 'modern-cards'
+  | 'manual-editorial'
+  | 'manual-modern';
 
 export type DocumentStatus = 'Rascunho' | 'Em Revisão' | 'Vigente' | 'Obsoleto';
 
@@ -29,16 +35,18 @@ export interface ExceptionItem {
 export interface POPDocument {
   id: string;
   updatedAt: string;
+  documentType?: DocumentType;
 
   // 1. Identidade & Estilo
   layoutId: LayoutId;
   primaryColor: string;
   logoBase64: string | null;
 
-  // 2. Cabeçalho Institucional
+  // 2. Cabeçalho Institucional / Editorial
   organizationName: string;
   code: string;
   title: string;
+  subtitle?: string;
   version: string;
   status: DocumentStatus;
   effectiveDate: string;
@@ -63,8 +71,18 @@ export interface POPDocument {
 
 export type TemplateId = 'blank' | 'ti-infra' | 'admin-rh' | 'operacoes-atendimento';
 
+export type ManualTemplateId = 'manual-blank' | 'manual-sistema' | 'manual-onboarding';
+
 export interface POPTemplateOption {
   id: TemplateId;
+  name: string;
+  subtitle: string;
+  badge: string;
+  create: () => POPDocument;
+}
+
+export interface ManualTemplateOption {
+  id: ManualTemplateId;
   name: string;
   subtitle: string;
   badge: string;

@@ -1,0 +1,38 @@
+{
+  "name": "genpop-mcp",
+  "version": "1.0.0",
+  "description": "Servidor MCP local (stdio) do GenPoP para geração de JSON, Markdown e PDF A4 vetorial.",
+  "homepage": "https://docs.pop.eipiai.uk",
+  "transport": {
+    "type": "stdio",
+    "command": "node",
+    "args": ["e:/GenPoP/mcp/dist/index.mjs"]
+  },
+  "httpFallbackApi": {
+    "baseUrl": "https://pop.eipiai.uk/api",
+    "openapi": "https://docs.pop.eipiai.uk/openapi.json",
+    "llmsTxt": "https://docs.pop.eipiai.uk/llms.txt"
+  },
+  "tools": [
+    {
+      "name": "genpop_list_templates",
+      "description": "Lista os 4 modelos padrão ou retorna o JSON completo de um modelo."
+    },
+    {
+      "name": "genpop_create_pop",
+      "description": "Cria um POP no schema genpop.document.v1 e grava .json opcionalmente."
+    },
+    {
+      "name": "genpop_validate_pop",
+      "description": "Valida e normaliza um JSON ou arquivo .json de POP."
+    },
+    {
+      "name": "genpop_render_markdown",
+      "description": "Converte um POP para Markdown estruturado."
+    },
+    {
+      "name": "genpop_export_pdf",
+      "description": "Gera arquivo PDF A4 vetorial real em disco sem depender de navegador."
+    }
+  ]
+}

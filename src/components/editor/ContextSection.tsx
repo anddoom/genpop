@@ -7,6 +7,8 @@ interface ContextSectionProps {
 }
 
 export function ContextSection({ document, onChange }: ContextSectionProps) {
+  const isManual = document.documentType === 'manual';
+
   const updatePrerequisite = (index: number, value: string) => {
     const next = [...document.prerequisites];
     next[index] = value;
@@ -27,28 +29,46 @@ export function ContextSection({ document, onChange }: ContextSectionProps) {
     <div className="space-y-4">
       <div>
         <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-          Objetivo <span className="font-normal text-slate-500 dark:text-slate-400">(Opcional — Para que serve e resultado esperado)</span>
+          {isManual ? 'Introdução / Visão Geral' : 'Objetivo'}{' '}
+          <span className="font-normal text-slate-500 dark:text-slate-400">
+            {isManual
+              ? '(Opcional — Sobre o que trata este manual)'
+              : '(Opcional — Para que serve e resultado esperado)'}
+          </span>
         </label>
         <textarea
           rows={3}
           data-editor-field="true"
           value={document.objective}
           onChange={(e) => onChange({ objective: e.target.value })}
-          placeholder="Opcional: descreva o objetivo principal e o resultado esperado..."
+          placeholder={
+            isManual
+              ? 'Opcional: apresente o propósito do manual e o que o leitor aprenderá...'
+              : 'Opcional: descreva o objetivo principal e o resultado esperado...'
+          }
           className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
         />
       </div>
 
       <div>
         <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-          Aplicabilidade <span className="font-normal text-slate-500 dark:text-slate-400">(Opcional — Quando usar e quem deve executar)</span>
+          {isManual ? 'Público-alvo & Quando Consultar' : 'Aplicabilidade'}{' '}
+          <span className="font-normal text-slate-500 dark:text-slate-400">
+            {isManual
+              ? '(Opcional — Para quem este guia foi escrito)'
+              : '(Opcional — Quando usar e quem deve executar)'}
+          </span>
         </label>
         <textarea
           rows={2}
           data-editor-field="true"
           value={document.applicability}
           onChange={(e) => onChange({ applicability: e.target.value })}
-          placeholder="Opcional: indique áreas, cargos e cenários em que este POP se aplica..."
+          placeholder={
+            isManual
+              ? 'Opcional: indique perfis de usuários, equipes ou situações de consulta...'
+              : 'Opcional: indique áreas, cargos e cenários em que este POP se aplica...'
+          }
           className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
         />
       </div>
@@ -56,7 +76,9 @@ export function ContextSection({ document, onChange }: ContextSectionProps) {
       <div>
         <div className="flex items-center justify-between mb-2">
           <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-            Pré-requisitos (Acessos, ferramentas ou condições iniciais)
+            {isManual
+              ? 'Antes de Começar (Acessos, ferramentas ou requisitos)'
+              : 'Pré-requisitos (Acessos, ferramentas ou condições iniciais)'}
           </label>
           <button
             type="button"

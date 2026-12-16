@@ -1,0 +1,39 @@
+# GenPoP
+
+> Gerador institucional de POPs (Procedimentos Operacionais Padrão) 100% client-side, com API HTTP stateless em Cloudflare Workers e MCP Server local (`stdio`) com exportação vetorial de PDF A4. Zero armazenamento em nuvem.
+
+- Web App: https://pop.eipiai.uk
+- Documentação: https://docs.pop.eipiai.uk
+- API Base URL: https://pop.eipiai.uk/api
+- Documentação Completa em Markdown: https://docs.pop.eipiai.uk/llms-full.txt
+- Especificação OpenAPI 3.1: https://docs.pop.eipiai.uk/openapi.json
+- Manifesto MCP: https://pop.eipiai.uk/.well-known/mcp.json
+
+## API HTTP (Stateless)
+
+- `GET https://pop.eipiai.uk/api/health` — Status do serviço e schema ativo (`genpop.document.v1`)
+- `GET https://pop.eipiai.uk/api/templates` — Lista os 4 modelos (`blank`, `ti-infra`, `admin-rh`, `operacoes-atendimento`); aceita `?id=<templateId>`
+- `POST https://pop.eipiai.uk/api/pop` — Normaliza dados de entrada e retorna `{ ok, filename, schema, envelope, markdown }`; aceita `?download=true` para baixar `.json`
+- `POST https://pop.eipiai.uk/api/validate` — Valida e normaliza um JSON bruto ou envelope `genpop.document.v1`
+
+## MCP Server Local (`stdio`, com PDF vetorial)
+
+Instalação em clientes compatíveis (Antigravity, Claude Desktop, Cursor):
+
+```json
+{
+  "mcpServers": {
+    "genpop": {
+      "command": "node",
+      "args": ["e:/GenPoP/mcp/dist/index.mjs"]
+    }
+  }
+}
+```
+
+Tools MCP:
+- `genpop_list_templates`
+- `genpop_create_pop`
+- `genpop_validate_pop`
+- `genpop_render_markdown`
+- `genpop_export_pdf`

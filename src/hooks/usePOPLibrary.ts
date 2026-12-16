@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
-import { POP_TEMPLATES } from '../data/templates';
+import { MANUAL_TEMPLATES, POP_TEMPLATES } from '../data/templates';
 import type {
   CustomPOPTemplate,
+  ManualTemplateId,
   POPDocument,
   POPLibraryState,
   TemplateId,
@@ -73,8 +74,10 @@ export function usePOPLibrary() {
   );
 
   const createFromTemplate = useCallback(
-    (templateId: TemplateId) => {
-      const tpl = POP_TEMPLATES.find((t) => t.id === templateId) ?? POP_TEMPLATES[0];
+    (templateId: TemplateId | ManualTemplateId) => {
+      const allTemplates = [...POP_TEMPLATES, ...MANUAL_TEMPLATES];
+      const tpl =
+        allTemplates.find((t) => t.id === templateId) ?? POP_TEMPLATES[0];
       const newDoc = tpl.create();
       applyLibraryUpdate((prev) => ({
         activeDocumentId: newDoc.id,

@@ -10,13 +10,19 @@ interface ExportEnvelope {
 }
 
 export function buildSafeFilename(doc: POPDocument, extension: string): string {
-  const rawCode = (doc.code || 'POP').trim();
-  const safeCode = rawCode
+  const isManual = doc.documentType === 'manual';
+  const rawBase =
+    (doc.code || '').trim() ||
+    (isManual ? (doc.title || 'MANUAL').trim() : 'POP');
+  const safeBase = rawBase
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-zA-Z0-9_-]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .toUpperCase();
   const safeVersion = (doc.version || '1.0').replace(/[^a-zA-Z0-9._-]+/g, '');
-  return `${safeCode || 'POP'}_v${safeVersion || '1.0'}.${extension}`;
+  const fallback = isManual ? 'MANUAL' : 'POP';
+  return `${safeBase || fallback}_v${safeVersion || '1.0'}.${extension}`;
 }
 
 export function buildSafeJsonFilename(doc: POPDocument): string {
