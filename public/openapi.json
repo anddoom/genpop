@@ -72,11 +72,18 @@
         "summary": "Criar ou normalizar um POP",
         "parameters": [
           {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["json", "pdf"], "default": "json" },
+            "description": "Quando pdf, retorna diretamente o binário application/pdf A4 em vez de JSON."
+          },
+          {
             "name": "download",
             "in": "query",
             "required": false,
             "schema": { "type": "string", "enum": ["true", "false"] },
-            "description": "Se true, retorna apenas o envelope JSON como anexo para download."
+            "description": "Se true, retorna o conteúdo com Content-Disposition: attachment."
           }
         ],
         "requestBody": {
@@ -93,6 +100,42 @@
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/CreatePOPResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON inválido ou campos essenciais ausentes"
+          }
+        }
+      }
+    },
+    "/pdf": {
+      "post": {
+        "operationId": "renderPdf",
+        "summary": "Gerar binário PDF A4 vetorial diretamente",
+        "parameters": [
+          {
+            "name": "download",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["true", "false"] },
+            "description": "Se true, usa Content-Disposition: attachment."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreatePOPInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Documento PDF A4 gerado",
+            "content": {
+              "application/pdf": {
+                "schema": { "type": "string", "format": "binary" }
               }
             }
           },
@@ -234,6 +277,14 @@
           "ok": { "type": "boolean" },
           "filename": { "type": "string" },
           "schema": { "type": "string" },
+          "openUrl": {
+            "type": "string",
+            "description": "URL direta client-side (#doc=...) para abrir no editor web sem armazenamento em nuvem."
+          },
+          "pdfUrl": {
+            "type": "string",
+            "description": "URL direta (#doc=...&export=pdf) que abre e exporta o PDF no navegador."
+          },
           "envelope": { "$ref": "#/components/schemas/POPExportEnvelope" },
           "markdown": { "type": "string" }
         }

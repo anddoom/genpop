@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import {
+  BookOpenText,
   BookmarkPlus,
   Columns2,
   Download,
@@ -206,6 +207,18 @@ export function TopToolbar({
             <span className="hidden xl:inline">Preview</span>
           </button>
         </div>
+
+        {/* Documentação & API */}
+        <a
+          href="https://docs.pop.eipiai.uk/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={singleBtn}
+          title="Abrir documentação da API e MCP"
+        >
+          <BookOpenText className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
+          <span className="hidden md:inline">API &amp; Docs</span>
+        </a>
 
         {/* Modo Noturno (apenas interface do app) */}
         <button

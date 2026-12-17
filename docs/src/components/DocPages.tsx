@@ -180,7 +180,10 @@ export function DocPages({ pageId, baseUrl, onNavigate }: DocPagesProps) {
                     <code>GET /api/templates</code> — Lista 4 modelos ou retorna <code>?id=</code>
                   </li>
                   <li>
-                    <code>POST /api/pop</code> — Normaliza POP/Manual e gera JSON + Markdown
+                    <code>POST /api/pop</code> — Normaliza POP/Manual e gera JSON, Markdown + <code>openUrl</code> / <code>pdfUrl</code> (aceita <code>?format=pdf</code>)
+                  </li>
+                  <li>
+                    <code>POST /api/pdf</code> — Retorna o binário <code>application/pdf</code> A4 diretamente via HTTP
                   </li>
                   <li>
                     <code>POST /api/validate</code> — Valida payload e reporta avisos/erros
@@ -193,6 +196,19 @@ export function DocPages({ pageId, baseUrl, onNavigate }: DocPagesProps) {
                   Especificações &amp; MCP Server Local (5 tools)
                 </p>
                 <ul className="space-y-1 text-zinc-600 dark:text-zinc-400">
+                  <li>
+                    Referência Completa:{' '}
+                    <a
+                      href="#full-reference"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate('full-reference');
+                      }}
+                      className="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-200"
+                    >
+                      Ver tudo em 1 página
+                    </a>
+                  </li>
                   <li>
                     OpenAPI 3.1:{' '}
                     <a
@@ -394,8 +410,9 @@ print(data["filename"], data["envelope"]["schema"])`,
                 Formato de PDF
               </div>
               <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-                A API HTTP retorna <code>envelope</code> (JSON) e <code>markdown</code>. Para gerar{' '}
-                <strong>binário `.pdf`</strong> diretamente por agentes, utilize o{' '}
+                Envie para <code>POST /api/pdf</code> (ou <code>POST /api/pop?format=pdf</code>) para obter o{' '}
+                <strong>binário <code>.pdf</code></strong> direto via HTTP, use os links <code>openUrl</code> /{' '}
+                <code>pdfUrl</code> retornados em <code>POST /api/pop</code>, ou utilize o{' '}
                 <button
                   type="button"
                   onClick={() => onNavigate('mcp-tools')}
@@ -619,11 +636,18 @@ const { filename, envelope, markdown } = await res.json();`,
                 title="Query Parameters"
                 params={[
                   {
+                    name: 'format',
+                    type: "'json' | 'pdf'",
+                    defaultValue: "'json'",
+                    description:
+                      'Quando pdf, responde diretamente com application/pdf A4 binário em vez do JSON.',
+                  },
+                  {
                     name: 'download',
                     type: "'true' | 'false'",
                     defaultValue: "'false'",
                     description:
-                      'Quando true, responde diretamente com o conteúdo de envelope e header Content-Disposition para download do .json.',
+                      'Quando true, força header Content-Disposition: attachment no .json (ou no .pdf se format=pdf).',
                   },
                 ]}
               />
@@ -688,6 +712,134 @@ data = res.json()`,
           </div>
         </div>
       );
+
+    case 'endpoint-pdf':
+      return (
+        <div className="space-y-8">
+          <div className="space-y-3">
+            <div className="flex items-center gap-2.5">
+              <MethodBadge method="POST" />
+              <code className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                /pdf
+              </code>
+            </div>
+            <h1 className="text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
+              Gerar PDF A4 Binário
+            </h1>
+            <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+              Recebe os mesmos parâmetros de <code>POST /api/pop</code> (ou um envelope{' '}
+              <code>genpop.document.v1</code>) e devolve diretamente o arquivo binário{' '}
+              <code>application/pdf</code> em folha A4 vetorial (com fontes <code>Helvetica</code> e{' '}
+              <code>Courier</code>, suporte completo a acentuação PT-BR, modo <code>pop</code> e modo{' '}
+              <code>manual</code>), sem armazenamento em nuvem.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+            <ParamTable
+              title="Query & Body"
+              params={[
+                {
+                  name: 'download',
+                  type: "'true' | 'false'",
+                  defaultValue: "'false'",
+                  description:
+                    'Quando true, usa Content-Disposition: attachment; caso contrário, inline.',
+                },
+                {
+                  name: 'Body JSON',
+                  type: 'CreatePOPInput | POPExportEnvelope',
+                  required: true,
+                  description:
+                    'Aceita os mesmos campos de POST /api/pop ou um envelope exportado do GenPoP.',
+                },
+              ]}
+            />
+
+            <CodeBlock
+              title="POST /api/pdf"
+              tabs={[
+                {
+                  id: 'curl',
+                  label: 'cURL',
+                  code: `curl -X POST "${baseUrl}/pdf?download=true" \\
+  -H "Content-Type: application/json" \\
+  -o manual.pdf \\
+  -d '{
+    "documentType": "manual",
+    "layoutId": "manual-editorial",
+    "primaryColor": "#3E2723",
+    "title": "Manual Rápido de Operação",
+    "steps": [
+      {
+        "title": "Primeiro Passo",
+        "action": "Validar parâmetros iniciais antes da execução."
+      }
+    ]
+  }'`,
+                },
+                {
+                  id: 'python',
+                  label: 'Python',
+                  code: `import requests
+
+r = requests.post(
+    "${baseUrl}/pdf",
+    json={"documentType": "manual", "title": "Manual de Café", "steps": [{"title": "Preparo", "action": "Aquecer água."}]},
+)
+with open("manual.pdf", "wb") as f:
+    f.write(r.content)`,
+                },
+              ]}
+            />
+          </div>
+        </div>
+      );
+
+    case 'full-reference': {
+      const sections: DocPageId[] = [
+        'quickstart',
+        'api-overview',
+        'endpoint-health',
+        'endpoint-templates',
+        'endpoint-pop',
+        'endpoint-pdf',
+        'endpoint-validate',
+        'mcp-setup',
+        'mcp-tools',
+        'schema-pop',
+      ];
+      return (
+        <div className="space-y-12">
+          <div className="space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+              Visão Consolidada
+            </p>
+            <h1 className="text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
+              Referência Completa (1 Página)
+            </h1>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              Toda a documentação da API HTTP, geração de PDF binário, MCP Server e schema{' '}
+              <code>genpop.document.v1</code> reunida em um único carregamento.
+            </p>
+          </div>
+
+          {sections.map((sectionId) => (
+            <section
+              key={sectionId}
+              id={sectionId}
+              className="border-t border-zinc-200 pt-10 dark:border-zinc-800/80"
+            >
+              <DocPages
+                pageId={sectionId}
+                baseUrl={baseUrl}
+                onNavigate={onNavigate}
+              />
+            </section>
+          ))}
+        </div>
+      );
+    }
 
     case 'endpoint-validate':
       return (

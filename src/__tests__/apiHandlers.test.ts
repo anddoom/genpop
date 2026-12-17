@@ -6,6 +6,7 @@ import { onRequest as middleware } from '../../functions/api/_middleware';
 import type { PagesContext } from '../../functions/api/_shared';
 import { onRequestGet as healthGet } from '../../functions/api/health';
 import { onRequestGet as openApiGet } from '../../functions/api/openapi.json';
+import { onRequestPost as pdfPost } from '../../functions/api/pdf';
 import { onRequestPost as popPost } from '../../functions/api/pop';
 import { onRequestGet as templatesGet } from '../../functions/api/templates';
 import { onRequestPost as validatePost } from '../../functions/api/validate';
@@ -82,9 +83,41 @@ describe('Cloudflare Pages Functions API', () => {
     const body = await res.json();
     expect(body.ok).toBe(true);
     expect(body.filename).toBe('POP-SEC-09_v1.0.json');
+    expect(body.openUrl).toContain('https://pop.eipiai.uk/#doc=');
+    expect(body.pdfUrl).toContain('&export=pdf');
     expect(body.envelope.schema).toBe('genpop.document.v1');
     expect(body.envelope.document.steps[0].id).toMatch(/^step-/);
     expect(body.markdown).toContain('# POP-SEC-09 — Rotação de Chaves de API');
+
+    const pdfRes = await pdfPost(
+      makeContext('https://genpop.local/api/pdf?download=true', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          documentType: 'manual',
+          layoutId: 'manual-editorial',
+          primaryColor: '#3E2723',
+          title: 'Manual de Café',
+          steps: [{ title: 'Aquecer água', action: 'Ferva sem exageros.' }],
+        }),
+      })
+    );
+    expect(pdfRes.status).toBe(200);
+    expect(pdfRes.headers.get('Content-Type')).toBe('application/pdf');
+    expect(pdfRes.headers.get('Content-Disposition')).toContain('MANUAL-DE-CAFE_v1.0.pdf');
+    const pdfBuf = new Uint8Array(await pdfRes.arrayBuffer());
+    const pdfSig = String.fromCharCode(...pdfBuf.slice(0, 8));
+    expect(pdfSig).toBe('%PDF-1.4');
+
+    const popPdfRes = await popPost(
+      makeContext('https://genpop.local/api/pop?format=pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+    );
+    expect(popPdfRes.status).toBe(200);
+    expect(popPdfRes.headers.get('Content-Type')).toBe('application/pdf');
 
     const dlRes = await popPost(
       makeContext('https://genpop.local/api/pop?download=true', {

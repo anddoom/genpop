@@ -13,6 +13,7 @@ import {
   normalizePOPDocument,
   saveLibraryToStorage,
 } from '../utils/storage';
+import { buildShareUrls, decodeDocumentFromHash } from '../utils/urlShare';
 
 describe('POP Templates', () => {
   it('creates valid POP documents for all 4 templates', () => {
@@ -130,5 +131,15 @@ describe('LocalStorage Library & Normalization', () => {
     const md = popToMarkdown(manual);
     expect(md).toContain('# Manual Operacional');
     expect(md).toContain('## 4. Conteúdo do Manual');
+
+    const share = buildShareUrls(manual);
+    expect(share.openUrl).toContain('#doc=');
+    expect(share.pdfUrl).toContain('&export=pdf');
+    const decoded = decodeDocumentFromHash(new URL(share.pdfUrl!).hash);
+    expect(decoded).not.toBeNull();
+    expect(decoded?.autoExportPdf).toBe(true);
+    expect(decoded?.document.title).toBe(manual.title);
+    expect(decoded?.document.documentType).toBe('manual');
+    expect(decodeDocumentFromHash('#doc=invalid_base64!')).toBeNull();
   });
 });

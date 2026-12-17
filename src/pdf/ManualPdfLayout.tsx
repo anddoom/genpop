@@ -5,7 +5,7 @@ import { PdfCalloutBox, PdfRunningFooter } from './pdfShared';
 
 const styles = StyleSheet.create({
   page: {
-    fontFamily: 'Inter',
+    fontFamily: 'Helvetica',
     fontSize: 9.3,
     lineHeight: 1.5,
     color: '#0F172A',
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F1F5F9',
     paddingHorizontal: 7,
     paddingVertical: 2.5,
-    fontFamily: 'JetBrainsMono',
+    fontFamily: 'Courier',
     fontSize: 7.2,
     fontWeight: 600,
     color: '#475569',
@@ -201,12 +201,12 @@ const styles = StyleSheet.create({
     gap: 7,
   },
   chapterNumEditorial: {
-    fontFamily: 'JetBrainsMono',
+    fontFamily: 'Courier',
     fontSize: 9.5,
     fontWeight: 700,
   },
   chapterNumModern: {
-    fontFamily: 'JetBrainsMono',
+    fontFamily: 'Courier',
     fontSize: 12,
     fontWeight: 700,
     minWidth: 20,

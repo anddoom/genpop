@@ -1,10 +1,12 @@
 export type DocPageId =
   | 'introduction'
   | 'quickstart'
+  | 'full-reference'
   | 'api-overview'
   | 'endpoint-health'
   | 'endpoint-templates'
   | 'endpoint-pop'
+  | 'endpoint-pdf'
   | 'endpoint-validate'
   | 'mcp-setup'
   | 'mcp-tools'
@@ -38,6 +40,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { id: 'introduction', label: 'Introdução' },
       { id: 'quickstart', label: 'Início Rápido' },
+      { id: 'full-reference', label: 'Referência Completa', badge: '1 página' },
     ],
   },
   {
@@ -47,6 +50,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { id: 'endpoint-health', label: 'Status da API', method: 'GET' },
       { id: 'endpoint-templates', label: 'Listar Modelos', method: 'GET' },
       { id: 'endpoint-pop', label: 'Criar / Normalizar POP', method: 'POST' },
+      { id: 'endpoint-pdf', label: 'Gerar PDF Binário', method: 'POST' },
       { id: 'endpoint-validate', label: 'Validar POP', method: 'POST' },
     ],
   },

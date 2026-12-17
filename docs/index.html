@@ -8,7 +8,7 @@
     <title>GenPoP Docs — Documentação da API &amp; MCP</title>
     <meta
       name="description"
-      content="API HTTP stateless aberta (CORS *): GET /api/health, GET /api/templates, POST /api/pop, POST /api/validate em https://pop.eipiai.uk/api. OpenAPI 3.1: https://docs.pop.eipiai.uk/openapi.json | Markdown: https://docs.pop.eipiai.uk/llms-full.txt | MCP: 5 tools stdio."
+      content="API HTTP stateless aberta (CORS *): GET /api/health, GET /api/templates, POST /api/pop (retorna JSON, Markdown, openUrl/pdfUrl), POST /api/pdf (binário application/pdf A4 direto), POST /api/validate em https://pop.eipiai.uk/api. OpenAPI 3.1: https://docs.pop.eipiai.uk/openapi.json | 1 página: https://docs.pop.eipiai.uk/#full-reference"
     />
     <link rel="canonical" href="https://docs.pop.eipiai.uk" />
     <link
@@ -84,7 +84,10 @@
               <strong><code>GET /api/templates</code></strong> — Lista os 4 modelos padrão (<code>blank</code>, <code>ti-infra</code>, <code>admin-rh</code>, <code>operacoes-atendimento</code>). Aceita query <code>?id=&lt;templateId&gt;</code> para retornar o envelope completo + Markdown de um modelo específico (retorna <code>404</code> se inexistente).
             </li>
             <li>
-              <strong><code>POST /api/pop</code></strong> — Recebe JSON parcial ou completo (<code>CreatePOPInput</code>), aplica normalização e gera <code>{ ok, filename, schema, envelope, markdown }</code>. Aceita <code>?download=true</code> para download direto com <code>Content-Disposition: attachment</code>. Retorna <code>400</code> para JSON inválido ou payload sem campos estruturais (<code>title</code>, <code>code</code> ou <code>steps</code>).
+              <strong><code>POST /api/pop</code></strong> — Recebe JSON parcial ou completo (<code>CreatePOPInput</code>), aplica normalização e gera <code>{ ok, filename, schema, openUrl, pdfUrl, envelope, markdown }</code>. Aceita <code>?format=pdf</code> para retornar o PDF direto ou <code>?download=true</code> para download com <code>Content-Disposition: attachment</code>.
+            </li>
+            <li>
+              <strong><code>POST /api/pdf</code></strong> — Gera e retorna diretamente o binário <code>application/pdf</code> A4 vetorial (fontes <code>Helvetica</code> e <code>Courier</code>, suporte completo a POPs e Manuais).
             </li>
             <li>
               <strong><code>POST /api/validate</code></strong> — Valida um objeto <code>POPDocument</code> ou envelope <code>genpop.document.v1</code>, retornando <code>{ ok, valid, warnings, filename, envelope, markdown }</code> (<code>200</code>) ou <code>{ ok: false, valid: false, errors }</code> (<code>400</code>).

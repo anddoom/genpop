@@ -10,7 +10,7 @@ import {
 
 const styles = StyleSheet.create({
   page: {
-    fontFamily: 'Inter',
+    fontFamily: 'Helvetica',
     fontSize: 9.2,
     lineHeight: 1.45,
     color: '#0F172A',
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     color: '#0F172A',
   },
   metaValMono: {
-    fontFamily: 'JetBrainsMono',
+    fontFamily: 'Courier',
     fontSize: 7.5,
     fontWeight: 700,
     color: '#0F172A',
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
     marginBottom: 2.5,
   },
   substepCode: {
-    fontFamily: 'JetBrainsMono',
+    fontFamily: 'Courier',
     fontSize: 8,
     fontWeight: 600,
     color: '#64748B',

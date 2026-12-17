@@ -8,7 +8,7 @@
     <title>GenPoP - PoPs e Manuais</title>
     <meta
       name="description"
-      content="GenPoP: aplicação web local-first para criação de POPs e Manuais com exportação PDF A4 vetorial. API HTTP stateless aberta em https://pop.eipiai.uk/api (GET /health, GET /templates, POST /pop, POST /validate). Docs: https://docs.pop.eipiai.uk | OpenAPI: https://pop.eipiai.uk/api/openapi.json | LLMs: /llms.txt"
+      content="GenPoP: aplicação web local-first para POPs e Manuais com exportação PDF A4 vetorial. API HTTP stateless aberta em https://pop.eipiai.uk/api (POST /api/pop, POST /api/pdf retorna binário application/pdf direto, GET /templates, POST /validate) e importação via #doc=. Docs: https://docs.pop.eipiai.uk | OpenAPI: /api/openapi.json"
     />
     <link rel="canonical" href="https://pop.eipiai.uk/" />
     <link rel="alternate" type="text/markdown" title="GenPoP LLMs Index" href="/llms.txt" />
@@ -41,7 +41,7 @@
           <li><strong>OpenAPI 3.1 Specification:</strong> <a href="/api/openapi.json">https://pop.eipiai.uk/api/openapi.json</a> (também em <a href="/openapi.json">/openapi.json</a>)</li>
           <li><strong>LLMs Index &amp; Full Docs (Markdown):</strong> <a href="/llms.txt">/llms.txt</a> e <a href="/llms-full.txt">/llms-full.txt</a></li>
           <li><strong>MCP Server Discovery (stdio, 5 tools):</strong> <a href="/.well-known/mcp.json">/.well-known/mcp.json</a></li>
-          <li><strong>Endpoints Stateless (CORS *, sem autenticação):</strong> <code>GET /api/health</code>, <code>GET /api/templates</code>, <code>POST /api/pop</code>, <code>POST /api/validate</code></li>
+          <li><strong>Endpoints Stateless (CORS *, sem autenticação):</strong> <code>GET /api/health</code>, <code>GET /api/templates</code>, <code>POST /api/pop</code> (retorna JSON, Markdown, <code>openUrl</code> e <code>pdfUrl</code>), <code>POST /api/pdf</code> (retorna binário <code>application/pdf</code> A4 direto), <code>POST /api/validate</code></li>
           <li><strong>Política de Privacidade (LGPD):</strong> <a href="/privacidade">/privacidade</a></li>
         </ul>
       </main>

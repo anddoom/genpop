@@ -13,6 +13,7 @@ import { usePOPLibrary } from './hooks/usePOPLibrary';
 import { downloadPOPAsPdf } from './pdf/renderPdf';
 import type { POPDocument } from './types/pop';
 import { downloadPOPAsJson, parsePOPFromJson } from './utils/jsonFile';
+import { decodeDocumentFromHash } from './utils/urlShare';
 
 const SPLIT_STORAGE_KEY = 'GenPoP:splitRatio';
 const MIN_SPLIT_PCT = 28;
@@ -65,6 +66,41 @@ export function App() {
   const [libraryDrawerOpen, setLibraryDrawerOpen] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [toast, setToast] = useState<ToastBanner | null>(null);
+  const hashHandledRef = useRef(false);
+
+  const showToast = (type: ToastBanner['type'], message: string) => {
+    setToast({ type, message });
+    window.setTimeout(() => {
+      setToast((current) => (current?.message === message ? null : current));
+    }, 4500);
+  };
+
+  useEffect(() => {
+    if (hashHandledRef.current) return;
+    hashHandledRef.current = true;
+    const decoded = decodeDocumentFromHash(window.location.hash);
+    if (!decoded) return;
+
+    importDocument(decoded.document);
+    window.history.replaceState(
+      null,
+      '',
+      window.location.pathname + window.location.search
+    );
+    setToast({
+      type: 'success',
+      message: `Documento "${decoded.document.title || decoded.document.code || 'GenPoP'}" carregado via link.`,
+    });
+
+    if (decoded.autoExportPdf) {
+      void downloadPOPAsPdf(decoded.document).catch(() => {
+        setToast({
+          type: 'error',
+          message: 'Não foi possível exportar o PDF automaticamente.',
+        });
+      });
+    }
+  }, [importDocument]);
 
   useEffect(() => {
     try {
@@ -101,13 +137,6 @@ export function App() {
       window.removeEventListener('pointercancel', handlePointerUp);
     };
   }, [isResizing]);
-
-  const showToast = (type: ToastBanner['type'], message: string) => {
-    setToast({ type, message });
-    window.setTimeout(() => {
-      setToast((current) => (current?.message === message ? null : current));
-    }, 4500);
-  };
 
   const handlePatchDocument = (patch: Partial<POPDocument>) => {
     updateActiveDocument((prev) => ({ ...prev, ...patch }));

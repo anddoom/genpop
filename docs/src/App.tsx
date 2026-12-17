@@ -22,8 +22,17 @@ import {
 
 const ALL_PAGES = NAV_GROUPS.flatMap((g) => g.items);
 
+function getInitialPageFromHash(): DocPageId {
+  if (typeof window === 'undefined') return 'introduction';
+  const raw = window.location.hash.replace(/^#/, '').trim();
+  const match = ALL_PAGES.find((p) => p.id === raw);
+  return match ? match.id : 'introduction';
+}
+
 export function App() {
-  const [activePage, setActivePage] = useState<DocPageId>('introduction');
+  const [activePage, setActivePage] = useState<DocPageId>(() =>
+    getInitialPageFromHash()
+  );
   const [darkMode, setDarkMode] = useState<boolean>(true);
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
@@ -31,6 +40,15 @@ export function App() {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
   }, [darkMode]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const next = getInitialPageFromHash();
+      setActivePage(next);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -53,11 +71,19 @@ export function App() {
   const navigate = (id: DocPageId) => {
     setActivePage(id);
     setMobileMenuOpen(false);
+    const nextHash = id === 'introduction' ? '' : `#${id}`;
+    if (window.location.hash !== nextHash) {
+      window.history.replaceState(
+        null,
+        '',
+        nextHash || window.location.pathname + window.location.search
+      );
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const renderSidebarContent = () => (
-    <nav className="space-y-6 py-4">
+    <nav className="space-y-6 py-4" aria-label="Menu da documentação">
       {NAV_GROUPS.map((group) => (
         <div key={group.title} className="space-y-1">
           <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-500">
@@ -67,10 +93,13 @@ export function App() {
             {group.items.map((item) => {
               const active = item.id === activePage;
               return (
-                <button
+                <a
                   key={item.id}
-                  type="button"
-                  onClick={() => navigate(item.id)}
+                  href={`#${item.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate(item.id);
+                  }}
                   className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-left text-[13px] transition-colors cursor-pointer ${
                     active
                       ? 'bg-zinc-900 text-white font-semibold dark:bg-zinc-800/90 dark:text-white'
@@ -86,7 +115,7 @@ export function App() {
                       {item.badge}
                     </span>
                   )}
-                </button>
+                </a>
               );
             })}
           </div>
@@ -127,27 +156,46 @@ export function App() {
             </button>
 
             <div className="hidden md:flex items-center gap-4 ml-4 text-xs font-medium text-zinc-500 dark:text-zinc-400">
-              <button
-                type="button"
-                onClick={() => navigate('api-overview')}
+              <a
+                href="#api-overview"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('api-overview');
+                }}
                 className="hover:text-zinc-900 dark:hover:text-white cursor-pointer"
               >
                 API Reference
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('mcp-setup')}
+              </a>
+              <a
+                href="#mcp-setup"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('mcp-setup');
+                }}
                 className="hover:text-zinc-900 dark:hover:text-white cursor-pointer"
               >
                 MCP Server
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('schema-pop')}
+              </a>
+              <a
+                href="#schema-pop"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('schema-pop');
+                }}
                 className="hover:text-zinc-900 dark:hover:text-white cursor-pointer"
               >
                 Schema
-              </button>
+              </a>
+              <a
+                href="#full-reference"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate('full-reference');
+                }}
+                className="hover:text-zinc-900 dark:hover:text-white cursor-pointer"
+              >
+                1 Página
+              </a>
             </div>
           </div>
 

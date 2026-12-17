@@ -122,8 +122,26 @@ export function EditorPanel({ document, onChange }: EditorPanelProps) {
         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 py-2 text-[11px] text-slate-400 dark:text-slate-500">
           <span className="inline-flex items-center gap-1.5">
             <ClipboardList className="h-3.5 w-3.5" />
-            Salvamento automático local no navegador
+            Salvamento local ativo
           </span>
+          <span aria-hidden="true">•</span>
+          <a
+            href="https://docs.pop.eipiai.uk/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+          >
+            API &amp; Docs
+          </a>
+          <span aria-hidden="true">•</span>
+          <a
+            href="/api/openapi.json"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+          >
+            OpenAPI
+          </a>
           <span aria-hidden="true">•</span>
           <a
             href="/privacidade.html"

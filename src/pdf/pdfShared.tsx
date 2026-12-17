@@ -38,7 +38,7 @@ const sharedStyles = StyleSheet.create({
     color: '#1E293B',
   },
   calloutMono: {
-    fontFamily: 'JetBrainsMono',
+    fontFamily: 'Courier',
     fontSize: 8.2,
     lineHeight: 1.4,
     color: '#0F172A',

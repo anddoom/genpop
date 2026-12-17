@@ -34,6 +34,7 @@ Resposta `200 OK`:
     "GET /api/health",
     "GET /api/templates",
     "POST /api/pop",
+    "POST /api/pdf",
     "POST /api/validate"
   ]
 }
@@ -49,8 +50,11 @@ curl "https://pop.eipiai.uk/api/templates?id=ti-infra"
 ```
 
 ### `POST /api/pop`
-Cria e normaliza um POP completo ou parcial no formato oficial `genpop.document.v1`.
-Query opcional: `?download=true` (retorna o envelope diretamente com `Content-Disposition: attachment`).
+Cria e normaliza um POP ou Manual completo/parcial no formato oficial `genpop.document.v1`.
+Queries opcionais: `?format=pdf` (retorna binário `application/pdf`) e `?download=true` (retorna anexo com `Content-Disposition: attachment`). Retorna também `openUrl` e `pdfUrl` (`https://pop.eipiai.uk/#doc=...`) quando o payload cabe em URL.
+
+### `POST /api/pdf`
+Recebe o mesmo JSON de entrada de `/api/pop` (ou envelope `genpop.document.v1`) e retorna diretamente o binário `application/pdf` A4 vetorial (fontes padrão PDF `Helvetica` e `Courier`, acentuação PT-BR completa, zero armazenamento em nuvem). Aceita `?download=true`.
 
 Exemplo:
 ```bash

@@ -14,6 +14,7 @@ export async function onRequestGet(): Promise<Response> {
       'GET /api/health',
       'GET /api/templates',
       'POST /api/pop',
+      'POST /api/pdf',
       'POST /api/validate',
       'GET /api/openapi.json',
     ],

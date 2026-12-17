@@ -68,6 +68,8 @@ export function createPOPFromInput(input: CreatePOPInput): {
     ? POP_TEMPLATES.find((t) => t.id === input.templateId)?.create()
     : undefined;
 
+  const isManual = input.documentType === 'manual';
+
   const baseRaw: Partial<POPDocument> = baseTpl
     ? {
         ...baseTpl,
@@ -75,12 +77,14 @@ export function createPOPFromInput(input: CreatePOPInput): {
         reviewDate: input.reviewDate ?? baseTpl.reviewDate,
       }
     : {
-        layoutId: 'classic-institutional',
+        documentType: isManual ? 'manual' : 'pop',
+        layoutId: isManual ? 'manual-editorial' : 'classic-institutional',
         primaryColor: '#1E3A8A',
         logoBase64: null,
         organizationName: '',
-        code: 'POP-001',
-        title: 'Procedimento Operacional Padrão',
+        code: isManual ? '' : 'POP-001',
+        title: isManual ? 'Manual Operacional' : 'Procedimento Operacional Padrão',
+        subtitle: '',
         version: '1.0',
         status: 'Rascunho',
         effectiveDate: '',
