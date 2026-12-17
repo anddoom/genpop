@@ -5,20 +5,34 @@ import { Font } from '@react-pdf/renderer';
 
 let registered = false;
 
-function findRepoRoot(): string {
+function resolveFontDirs(): { interDir: string; monoDir: string } {
   const here = dirname(fileURLToPath(import.meta.url));
-  const candidates = [
+  const bundledFontsDirs = [
+    resolve(here, '../fonts'),
+    resolve(here, 'fonts'),
+  ];
+  for (const dir of bundledFontsDirs) {
+    if (existsSync(resolve(dir, 'inter-latin-400-normal.woff'))) {
+      return { interDir: dir, monoDir: dir };
+    }
+  }
+
+  const rootCandidates = [
     resolve(here, '../..'),
     resolve(here, '..'),
     process.cwd(),
   ];
-  for (const dir of candidates) {
+  for (const dir of rootCandidates) {
     if (existsSync(resolve(dir, 'node_modules/@fontsource/inter'))) {
-      return dir;
+      return {
+        interDir: resolve(dir, 'node_modules/@fontsource/inter/files'),
+        monoDir: resolve(dir, 'node_modules/@fontsource/jetbrains-mono/files'),
+      };
     }
   }
+
   throw new Error(
-    'Não foi possível localizar node_modules/@fontsource/inter a partir do pacote mcp.'
+    'Não foi possível localizar as fontes PDF (fonts/ ou node_modules/@fontsource/inter).'
   );
 }
 
@@ -26,9 +40,7 @@ export function ensureNodePdfFontsRegistered(): void {
   if (registered) return;
   registered = true;
 
-  const root = findRepoRoot();
-  const interDir = resolve(root, 'node_modules/@fontsource/inter/files');
-  const monoDir = resolve(root, 'node_modules/@fontsource/jetbrains-mono/files');
+  const { interDir, monoDir } = resolveFontDirs();
 
   Font.register({
     family: 'Inter',

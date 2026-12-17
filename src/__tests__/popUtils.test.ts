@@ -141,5 +141,41 @@ describe('LocalStorage Library & Normalization', () => {
     expect(decoded?.document.title).toBe(manual.title);
     expect(decoded?.document.documentType).toBe('manual');
     expect(decodeDocumentFromHash('#doc=invalid_base64!')).toBeNull();
+
+    // Decodificação com JSON parcial + aliases de Manual + acentuação UTF-8 sem id/updatedAt
+    const partialJson = JSON.stringify({
+      documentType: 'manual',
+      title: 'Manual Café Rápido',
+      intro: 'Preparo diário sem complicação.',
+      chapters: [{ title: 'Aquecer água', content: 'Ferva a água e aguarde 30s.' }],
+      faq: [{ question: 'Ficou amargo', answer: 'Reduza o tempo de extração.' }],
+    });
+    const utf8Bytes = new TextEncoder().encode(partialJson);
+    let bin = '';
+    for (const b of utf8Bytes) bin += String.fromCharCode(b);
+    const partialB64Url = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const decodedPartial = decodeDocumentFromHash(`#doc=${partialB64Url}&export=pdf`);
+    expect(decodedPartial).not.toBeNull();
+    expect(decodedPartial?.autoExportPdf).toBe(true);
+    expect(decodedPartial?.document.id).toBeTruthy();
+    expect(decodedPartial?.document.objective).toBe('Preparo diário sem complicação.');
+    expect(decodedPartial?.document.steps[0].action).toBe('Ferva a água e aguarde 30s.');
+    expect(decodedPartial?.document.exceptions[0].scenario).toBe('Ficou amargo');
+
+    // Rejeita fragmento acima de 65.536 chars
+    expect(decodeDocumentFromHash(`#doc=${'A'.repeat(65537)}`)).toBeNull();
+
+    // Descarta logoBase64 oversized (> 32.000 chars) e SVG preservando o documento
+    const oversizedLogoJson = JSON.stringify({
+      title: 'Com Logo Gigante',
+      logoBase64: `data:image/png;base64,${'A'.repeat(33000)}`,
+    });
+    const oversizedBytes = new TextEncoder().encode(oversizedLogoJson);
+    let bin2 = '';
+    for (const b of oversizedBytes) bin2 += String.fromCharCode(b);
+    const oversizedB64 = btoa(bin2).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const decodedOversized = decodeDocumentFromHash(`#doc=${oversizedB64}`);
+    expect(decodedOversized).not.toBeNull();
+    expect(decodedOversized?.document.logoBase64).toBeNull();
   });
 });

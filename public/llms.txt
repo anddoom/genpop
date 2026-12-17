@@ -27,6 +27,13 @@
 - Obrigatoriedade mínima: informe ao menos **um** de `templateId`, `title`, `code`, `steps` (ou `chapters`/`sections`).
 - Modo Manual (`documentType: "manual"`): aceita tanto os campos canônicos (`objective`, `applicability`, `prerequisites`, `steps`, `exceptions`) quanto os aliases `intro`/`introduction`, `audience`/`targetAudience`, `requirements`, `chapters`/`sections` e `faq`/`troubleshooting`.
 
+## Contorno Zero-Rede (`#doc=<base64url>`, sem `POST` / sem MCP)
+
+Agentes em sandbox sem rede de saída podem gerar links clicáveis diretamente:
+1. Monte um JSON `CreatePOPInput` válido (não exige `id`/`updatedAt`; aceita POP ou Manual com aliases `intro`, `audience`, `requirements`, `chapters`, `faq`).
+2. Converta o JSON UTF-8 para `base64url` (`+` → `-`, `/` → `_`, sem `=`), mantendo o fragmento até `12.000` chars.
+3. Entregue `https://pop.eipiai.uk/#doc=<BASE64URL>` (abre no editor) ou `https://pop.eipiai.uk/#doc=<BASE64URL>&export=pdf` (abre já exportando o PDF no navegador).
+
 ## MCP Server Local (`stdio`, com logoBase64 e @react-pdf/renderer)
 
 Código disponível em `https://github.com/anddoom/genpop/tree/main/mcp`:

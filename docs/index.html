@@ -92,7 +92,8 @@
           <ul>
             <li><strong>Obrigatoriedade mínima:</strong> informe ao menos um entre <code>templateId</code>, <code>title</code>, <code>code</code>, <code>steps</code> (ou <code>chapters</code>/<code>sections</code>).</li>
             <li><strong>Aliases aceitos no modo Manual:</strong> <code>intro</code>/<code>introduction</code> → <code>objective</code>; <code>audience</code>/<code>targetAudience</code> → <code>applicability</code>; <code>requirements</code> → <code>prerequisites</code>; <code>chapters</code>/<code>sections</code> → <code>steps</code>; <code>faq</code>/<code>troubleshooting</code> → <code>exceptions</code>.</li>
-            <li><strong>Limites:</strong> <code>openUrl</code>/<code>pdfUrl</code> têm teto de <code>12.000</code> chars em <code>#doc=</code>; <code>logoBase64</code> é renderizado no Web App e MCP (ignorado no <code>/api/pdf</code>); payload recomendado até ~1 MB; sem rate-limit artificial.</li>
+            <li><strong>Limites:</strong> <code>openUrl</code>/<code>pdfUrl</code> têm teto de <code>12.000</code> chars em <code>#doc=</code> (decodificação aceita até <code>65.536</code> chars, normalizando aliases e sanitizando <code>logoBase64</code> &gt; <code>32.000</code> chars); <code>logoBase64</code> é renderizado no Web App e MCP (ignorado no <code>/api/pdf</code>); payload recomendado até ~1 MB; sem rate-limit artificial.</li>
+            <li><strong>Contorno zero-rede (<code>#doc=&lt;base64url&gt;</code>):</strong> agentes sem <code>POST</code> podem serializar um JSON <code>CreatePOPInput</code> (POP ou Manual) em UTF-8 <code>base64url</code> (<code>+</code>→<code>-</code>, <code>/</code>→<code>_</code>, sem <code>=</code>) e entregar <code>https://pop.eipiai.uk/#doc=&lt;BASE64URL&gt;&amp;export=pdf</code>.</li>
           </ul>
         </section>
       </main>

@@ -1,17 +1,45 @@
 {
   "name": "genpop-mcp",
-  "version": "1.0.0",
-  "private": true,
+  "version": "1.2.0",
   "type": "module",
-  "description": "Local stdio MCP server for GenPoP (JSON, Markdown, and vector A4 PDF generation)",
+  "license": "MIT",
+  "description": "Local stdio MCP server for GenPoP (POP & Manual JSON, Markdown, and vector A4 PDF generation)",
+  "homepage": "https://docs.pop.eipiai.uk/#mcp-setup",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anddoom/genpop.git",
+    "directory": "mcp"
+  },
+  "keywords": [
+    "mcp",
+    "modelcontextprotocol",
+    "pop",
+    "manual",
+    "pdf",
+    "genpop"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "main": "dist/index.mjs",
+  "bin": {
+    "genpop-mcp": "./dist/index.mjs"
+  },
+  "files": [
+    "dist",
+    "fonts",
+    "README.md"
+  ],
   "scripts": {
-    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --jsx=automatic --packages=external --outfile=dist/index.mjs",
+    "build": "node build.mjs",
+    "prepack": "npm run build",
     "typecheck": "tsc --noEmit",
     "start": "node dist/index.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "@react-pdf/renderer": "^4.9.2",
+    "react": "^19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

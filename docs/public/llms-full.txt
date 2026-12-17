@@ -20,10 +20,33 @@
 | **Agentes com HTTP/cURL/Python, n8n, scripts** | `POST /api/pdf` (PDF binário direto) ou `POST /api/pop` (JSON + Markdown) | `POST /api/pdf` devolve `application/pdf` A4 imediatamente sem precisar de navegador ou MCP. |
 | **ChatGPT Custom GPT Actions** | `POST /api/pop` (sem `format=pdf`), importando `https://pop.eipiai.uk/api/openapi-actions.json` | Actions não manipulam bem resposta binária; `openapi-actions.json` remove `oneOf`/`const`/`application/pdf` e devolve `pdfUrl` / `openUrl` ao usuário. |
 | **Agentes Desktop Locais (Antigravity, Claude Desktop, Cursor)** | MCP Server Local (`stdio`, 5 tools) via `github.com/anddoom/genpop` (`mcp/`) | Grava `.json` e gera PDF A4 vetorial no disco via `@react-pdf/renderer`, inclusive renderizando `logoBase64`. |
-| **Usuário no Navegador** | `https://pop.eipiai.uk` ou links `#doc=...` (`openUrl` / `pdfUrl`) | Edição visual e impressão/PDF 100% client-side com `localStorage`. |
+| **Usuário no Navegador / Agente em Sandbox (zero-rede)** | Link direto `https://pop.eipiai.uk/#doc=<base64url>` (ou `&export=pdf`) | Sem `POST` e sem rede: o agente monta o JSON, codifica em `base64url` e entrega um link clicável que normaliza o doc e abre/exporta o PDF no cliente. |
 
 - Autenticação: endpoints abertos com `Access-Control-Allow-Origin: *` e `OPTIONS` preflight.
 - Persistência: zero banco de dados e zero armazenamento em nuvem.
+
+---
+
+## 1.1 Contorno Zero-Rede: Link `#doc=<base64url>` (Sem `POST`, Sem MCP)
+
+Se o agente estiver preso em sandbox sem acesso HTTP de saída, ele ainda consegue gerar um **link clicável funcional** em 3 passos:
+1. **Monte o JSON** seguindo `CreatePOPInput` (o editor web normaliza automaticamente na abertura — `id` e `updatedAt` são opcionais, e aliases de Manual como `intro`, `audience`, `requirements`, `chapters` e `faq` também funcionam). Exemplo mínimo:
+```json
+{
+  "documentType": "manual",
+  "layoutId": "manual-editorial",
+  "primaryColor": "#1E3A8A",
+  "title": "Manual Rápido",
+  "intro": "Resumo inicial do manual.",
+  "chapters": [
+    { "title": "Passo 1", "content": "Descrição clara da etapa." }
+  ]
+}
+```
+2. **Codifique em `base64url` (UTF-8):** serialize o JSON como UTF-8, aplique Base64 padrão e substitua `+` por `-`, `/` por `_`, removendo os `=` do final (teto recomendado de **12.000 caracteres**; links externos acima de `65.536` chars ou com `logoBase64` acima de `32.000` chars são rejeitados/sanitizados pelo cliente).
+3. **Entregue o link ao usuário:**
+   - Abrir no editor: `https://pop.eipiai.uk/#doc=<BASE64URL>`
+   - Abrir já disparando exportação PDF A4: `https://pop.eipiai.uk/#doc=<BASE64URL>&export=pdf`
 
 ---
 

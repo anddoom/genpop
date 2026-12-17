@@ -1,7 +1,14 @@
 import type { POPDocument } from '../types/pop';
-import { normalizePOPDocument } from './storage';
+import {
+  createPOPFromInput,
+  hasMinimumDocumentStructure,
+  type CreatePOPInput,
+} from './popBuilder';
 
 const MAX_SHARE_HASH_CHARS = 12000;
+const MAX_DECODE_HASH_CHARS = 65536;
+const MAX_HASH_LOGO_CHARS = 32000;
+const SAFE_RASTER_DATA_URL_RE = /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i;
 
 function bytesToBase64Url(bytes: Uint8Array): string {
   let binary = '';
@@ -55,10 +62,10 @@ export function decodeDocumentFromHash(hash: string): {
   if (!hash || !hash.includes('doc=')) return null;
   try {
     const params = new URLSearchParams(hash.replace(/^#/, ''));
-    const encoded = params.get('doc');
-    if (!encoded) return null;
+    const encoded = params.get('doc')?.trim();
+    if (!encoded || encoded.length > MAX_DECODE_HASH_CHARS) return null;
 
-    const bytes = base64UrlToBytes(encoded.trim());
+    const bytes = base64UrlToBytes(encoded);
     const jsonText = new TextDecoder().decode(bytes);
     const parsed: unknown = JSON.parse(jsonText);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
@@ -66,21 +73,26 @@ export function decodeDocumentFromHash(hash: string): {
     }
 
     const maybeEnvelope = parsed as { document?: unknown };
-    const candidate =
+    const rawCandidate =
       maybeEnvelope.document && typeof maybeEnvelope.document === 'object'
-        ? (maybeEnvelope.document as Partial<POPDocument>)
-        : (parsed as Partial<POPDocument>);
+        ? (maybeEnvelope.document as Record<string, unknown>)
+        : (parsed as Record<string, unknown>);
 
-    if (
-      typeof candidate.title !== 'string' &&
-      typeof candidate.code !== 'string' &&
-      !Array.isArray(candidate.steps)
-    ) {
+    if (!hasMinimumDocumentStructure(rawCandidate)) {
       return null;
     }
 
+    const sanitizedCandidate: Record<string, unknown> = { ...rawCandidate };
+    if (typeof sanitizedCandidate.logoBase64 === 'string') {
+      const logo = sanitizedCandidate.logoBase64.trim();
+      if (logo.length > MAX_HASH_LOGO_CHARS || !SAFE_RASTER_DATA_URL_RE.test(logo)) {
+        sanitizedCandidate.logoBase64 = null;
+      }
+    }
+
+    const { document } = createPOPFromInput(sanitizedCandidate as CreatePOPInput);
     return {
-      document: normalizePOPDocument(candidate, true),
+      document,
       autoExportPdf: params.get('export') === 'pdf',
     };
   } catch {

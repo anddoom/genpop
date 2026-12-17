@@ -339,7 +339,7 @@ export function DocPages({ pageId, baseUrl, onNavigate }: DocPagesProps) {
                 </a>
                 .
               </p>
-              <CodeBlock
+                <CodeBlock
                 title="Prompt pronto para colar em agentes (Claude / ChatGPT / CLI)"
                 tabs={[
                   {
@@ -348,6 +348,7 @@ export function DocPages({ pageId, baseUrl, onNavigate }: DocPagesProps) {
                     code: `Leia a especificação completa do GenPoP em ${DOCS_CANONICAL_URL}/llms-full.txt (ou o índice JSON em ${baseUrl}).
 - Se você tiver acesso HTTP de saída (cURL/Python/CLI), gere o PDF A4 direto com POST ${baseUrl}/pdf?download=true.
 - Se estiver em ChatGPT Actions, chame POST ${baseUrl}/pop usando ${baseUrl}/openapi-actions.json e me entregue o pdfUrl e openUrl retornados.
+- Se estiver preso em sandbox sem POST/rede, monte o JSON CreatePOPInput (POP ou Manual), codifique o UTF-8 em base64url (+→-, /→_, sem =) até 12.000 chars e me entregue https://pop.eipiai.uk/#doc=<BASE64URL>&export=pdf.
 - No modo Manual (documentType: "manual"), você pode usar objective/applicability/prerequisites/steps/exceptions ou intro/audience/requirements/chapters/faq.`,
                   },
                 ]}
