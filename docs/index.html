@@ -81,7 +81,7 @@
               <strong><code>GET /api/health</code></strong> — Retorna status operacional, schema ativo (<code>genpop.document.v1</code>), lista de endpoints e links de descoberta (<code>openapi</code>, <code>mcp</code>, <code>docs</code>).
             </li>
             <li>
-              <strong><code>GET /api/templates</code></strong> — Lista os 4 modelos padrão (<code>blank</code>, <code>ti-infra</code>, <code>admin-rh</code>, <code>operacoes-atendimento</code>). Aceita query <code>?id=&lt;templateId&gt;</code> para retornar o envelope completo + Markdown de um modelo específico (retorna <code>404</code> se inexistente).
+              <strong><code>GET /api/templates</code></strong> — Lista os 4 modelos POP (<code>?type=pop</code>, padrão), os 3 modelos de Manual (<code>?type=manual</code>) ou todos (<code>?type=all</code>). Aceita <code>?id=&lt;templateId&gt;</code> (POP ou Manual) para retornar o envelope completo + Markdown.
             </li>
             <li>
               <strong><code>POST /api/pop</code></strong> — Recebe JSON parcial ou completo (<code>CreatePOPInput</code>), aplica normalização e gera <code>{ ok, filename, schema, openUrl, pdfUrl, envelope, markdown }</code>. Aceita <code>?format=pdf</code> para retornar o PDF direto ou <code>?download=true</code> para download com <code>Content-Disposition: attachment</code>.

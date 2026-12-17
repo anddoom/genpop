@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "GenPoP API",
-    "version": "1.0.0",
-    "description": "API HTTP stateless para criar, validar e normalizar POPs (Procedimentos Operacionais Padrão) no formato oficial genpop.document.v1, sem persistência em nuvem."
+    "version": "1.1.0",
+    "description": "API HTTP stateless aberta (CORS *, sem autenticação e sem persistência em nuvem) para criar, validar, normalizar e renderizar em PDF A4 documentos POP (Procedimentos Operacionais Padrão) e Manuais no formato oficial genpop.document.v1."
   },
   "servers": [
     {
@@ -15,24 +15,30 @@
     "/health": {
       "get": {
         "operationId": "getHealth",
-        "summary": "Status da API",
+        "summary": "Status da API e links de descoberta",
         "responses": {
           "200": {
             "description": "Serviço operacional",
             "content": {
               "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "ok": { "type": "boolean" },
-                    "service": { "type": "string" },
-                    "schema": { "type": "string" },
-                    "stateless": { "type": "boolean" },
-                    "endpoints": {
-                      "type": "array",
-                      "items": { "type": "string" }
-                    }
-                  }
+                "schema": { "$ref": "#/components/schemas/HealthResponse" },
+                "example": {
+                  "ok": true,
+                  "service": "genpop-api",
+                  "schema": "genpop.document.v1",
+                  "stateless": true,
+                  "docs": "https://docs.pop.eipiai.uk",
+                  "llmsTxt": "https://docs.pop.eipiai.uk/llms.txt",
+                  "openapi": "https://pop.eipiai.uk/api/openapi.json",
+                  "mcpDiscovery": "https://pop.eipiai.uk/.well-known/mcp.json",
+                  "endpoints": [
+                    "GET /api/health",
+                    "GET /api/templates",
+                    "POST /api/pop",
+                    "POST /api/pdf",
+                    "POST /api/validate",
+                    "GET /api/openapi.json"
+                  ]
                 }
               }
             }
@@ -43,25 +49,118 @@
     "/templates": {
       "get": {
         "operationId": "listTemplates",
-        "summary": "Listar modelos ou buscar modelo específico",
+        "summary": "Listar modelos (POP e/ou Manual) ou buscar modelo específico",
         "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["pop", "manual", "all"],
+              "default": "pop"
+            },
+            "description": "Filtra a listagem por tipo de documento quando ?id não é informado. Padrão: pop (retorna os 4 POPs)."
+          },
           {
             "name": "id",
             "in": "query",
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["blank", "ti-infra", "admin-rh", "operacoes-atendimento"]
+              "enum": [
+                "blank",
+                "ti-infra",
+                "admin-rh",
+                "operacoes-atendimento",
+                "manual-blank",
+                "manual-sistema",
+                "manual-onboarding"
+              ]
             },
-            "description": "Quando informado, retorna o documento completo do modelo em genpop.document.v1 + Markdown."
+            "description": "Quando informado, retorna o modelo completo em genpop.document.v1 + Markdown."
           }
         ],
         "responses": {
           "200": {
-            "description": "Lista de modelos ou documento completo"
+            "description": "Lista de modelos (sem ?id) ou modelo completo (com ?id)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/TemplatesListResponse" },
+                    { "$ref": "#/components/schemas/TemplateDetailResponse" }
+                  ]
+                },
+                "examples": {
+                  "listaPop": {
+                    "summary": "Listagem padrão (?type=pop)",
+                    "value": {
+                      "ok": true,
+                      "templates": [
+                        {
+                          "id": "blank",
+                          "documentType": "pop",
+                          "name": "Em Branco",
+                          "subtitle": "Estrutura institucional mínima pronta para preenchimento do zero.",
+                          "badge": "Base Limpa"
+                        },
+                        {
+                          "id": "ti-infra",
+                          "documentType": "pop",
+                          "name": "TI & Infraestrutura",
+                          "subtitle": "Provisionamento de acessos, verificação de backup e comandos técnicos.",
+                          "badge": "POP-TI-001"
+                        }
+                      ]
+                    }
+                  },
+                  "listaManual": {
+                    "summary": "Listagem de Manuais (?type=manual)",
+                    "value": {
+                      "ok": true,
+                      "templates": [
+                        {
+                          "id": "manual-blank",
+                          "documentType": "manual",
+                          "name": "Manual em Branco",
+                          "subtitle": "Estrutura editorial limpa, sem caixas quadradas ou campos burocráticos.",
+                          "badge": "Base Limpa"
+                        },
+                        {
+                          "id": "manual-sistema",
+                          "documentType": "manual",
+                          "name": "Manual de Sistema / Software",
+                          "subtitle": "Capítulos de navegação, fluxo operacional, atalhos e FAQ de suporte.",
+                          "badge": "Guia de Uso"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Parâmetro type inválido",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
           },
           "404": {
-            "description": "Modelo não encontrado"
+            "description": "Modelo não encontrado",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": {
+                  "ok": false,
+                  "error": "Modelo \"nao-existe\" não encontrado.",
+                  "details": ["blank", "ti-infra", "admin-rh", "operacoes-atendimento", "manual-blank", "manual-sistema", "manual-onboarding"]
+                }
+              }
+            }
           }
         }
       }
@@ -69,42 +168,170 @@
     "/pop": {
       "post": {
         "operationId": "createPop",
-        "summary": "Criar ou normalizar um POP",
+        "summary": "Criar / normalizar POP ou Manual (JSON, Markdown, openUrl/pdfUrl ou PDF)",
+        "description": "Normaliza dados de entrada no schema genpop.document.v1.\n\nMatriz de parâmetros query (format × download):\n- Padrão (format=json, download=false): retorna JSON completo ({ ok, filename, schema, openUrl, pdfUrl, envelope, markdown }).\n- format=json & download=true: retorna apenas o objeto `envelope` (`.json`) com `Content-Disposition: attachment`.\n- format=pdf & download=false: retorna binário `application/pdf` (`inline`).\n- format=pdf & download=true: retorna binário `application/pdf` (`attachment`).\n\nPara gerar PDF binário diretamente, recomenda-se preferencialmente `POST /api/pdf`.",
         "parameters": [
           {
             "name": "format",
             "in": "query",
             "required": false,
             "schema": { "type": "string", "enum": ["json", "pdf"], "default": "json" },
-            "description": "Quando pdf, retorna diretamente o binário application/pdf A4 em vez de JSON."
+            "description": "Formato da resposta: json (padrão) ou pdf (binário A4 direto)."
           },
           {
             "name": "download",
             "in": "query",
             "required": false,
-            "schema": { "type": "string", "enum": ["true", "false"] },
-            "description": "Se true, retorna o conteúdo com Content-Disposition: attachment."
+            "schema": { "type": "string", "enum": ["true", "false"], "default": "false" },
+            "description": "Quando true, força Content-Disposition: attachment (envia apenas o envelope no format=json, ou o arquivo .pdf no format=pdf)."
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/CreatePOPInput" }
+              "schema": {
+                "oneOf": [
+                  { "$ref": "#/components/schemas/CreatePOPInput" },
+                  { "$ref": "#/components/schemas/POPExportEnvelope" }
+                ]
+              },
+              "examples": {
+                "popExemplo": {
+                  "summary": "Criar POP Institucional",
+                  "value": {
+                    "documentType": "pop",
+                    "layoutId": "classic-institutional",
+                    "primaryColor": "#1E3A8A",
+                    "code": "POP-TI-042",
+                    "title": "Rotação Trimestral de Chaves de Serviço",
+                    "department": "Infraestrutura & Segurança",
+                    "version": "1.0",
+                    "status": "Vigente",
+                    "author": "André Souza",
+                    "approver": "Comitê de Segurança",
+                    "prerequisites": ["Acesso autenticado ao cofre de segredos"],
+                    "steps": [
+                      {
+                        "title": "Inventariar chaves elegíveis",
+                        "role": "Analista SecOps",
+                        "action": "Listar credenciais ativas com mais de 90 dias.",
+                        "substeps": ["Identificar serviços consumidores"],
+                        "callouts": [
+                          {
+                            "type": "warning",
+                            "content": "Nunca revogar a chave antiga antes de validar a nova em produção."
+                          }
+                        ]
+                      }
+                    ],
+                    "exceptions": [
+                      {
+                        "scenario": "Serviço falha após rotação",
+                        "action": "Reativar chave anterior em contingência.",
+                        "escalation": "Plantão N3"
+                      }
+                    ],
+                    "completionCriteria": "Serviços validados com HTTP 200 e chave anterior revogada."
+                  }
+                },
+                "manualExemplo": {
+                  "summary": "Criar Manual Prático (Editorial)",
+                  "value": {
+                    "documentType": "manual",
+                    "layoutId": "manual-editorial",
+                    "primaryColor": "#3E2723",
+                    "title": "Manual Rápido de Café Passado",
+                    "subtitle": "Guia prático de preparo, proporções e conservação.",
+                    "version": "1.0",
+                    "objective": "Preparar um café equilibrado seguindo a proporção 1:10.",
+                    "prerequisites": ["Água filtrada", "Filtro de papel"],
+                    "steps": [
+                      {
+                        "title": "Aquecer a água",
+                        "action": "Ferva a água e aguarde 30 segundos após desligar (92 a 96 °C).",
+                        "substeps": ["Escaldar o filtro antes de colocar o pó"],
+                        "callouts": [
+                          {
+                            "type": "tip",
+                            "content": "Escaldar o filtro remove o gosto de papel e aquece a xícara."
+                          }
+                        ]
+                      }
+                    ],
+                    "completionCriteria": "Tempo total de passagem entre 2:30 e 3:30 minutos."
+                  }
+                }
+              }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "POP normalizado no schema genpop.document.v1",
+            "description": "Documento normalizado (JSON) ou PDF A4 gerado (quando format=pdf)",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/CreatePOPResponse" }
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/CreatePOPResponse" },
+                    { "$ref": "#/components/schemas/POPExportEnvelope" }
+                  ]
+                },
+                "example": {
+                  "ok": true,
+                  "filename": "POP-TI-042_v1.0.json",
+                  "schema": "genpop.document.v1",
+                  "openUrl": "https://pop.eipiai.uk/#doc=...",
+                  "pdfUrl": "https://pop.eipiai.uk/#doc=...&export=pdf",
+                  "envelope": {
+                    "schema": "genpop.document.v1",
+                    "exportedAt": "2026-12-16T21:50:00.000Z",
+                    "document": {
+                      "id": "pop-1234",
+                      "updatedAt": "2026-12-16T21:50:00.000Z",
+                      "documentType": "pop",
+                      "layoutId": "classic-institutional",
+                      "primaryColor": "#1E3A8A",
+                      "logoBase64": null,
+                      "organizationName": "",
+                      "code": "POP-TI-042",
+                      "title": "Rotação Trimestral de Chaves de Serviço",
+                      "subtitle": "",
+                      "version": "1.0",
+                      "status": "Vigente",
+                      "effectiveDate": "",
+                      "reviewDate": "",
+                      "department": "Infraestrutura & Segurança",
+                      "author": "André Souza",
+                      "approver": "Comitê de Segurança",
+                      "classification": "Uso Interno",
+                      "objective": "",
+                      "applicability": "",
+                      "prerequisites": ["Acesso autenticado ao cofre de segredos"],
+                      "steps": [],
+                      "exceptions": [],
+                      "completionCriteria": "Serviços validados com HTTP 200 e chave anterior revogada."
+                    }
+                  },
+                  "markdown": "# POP-TI-042 — Rotação Trimestral de Chaves de Serviço\n..."
+                }
+              },
+              "application/pdf": {
+                "schema": { "type": "string", "format": "binary" }
               }
             }
           },
           "400": {
-            "description": "JSON inválido ou campos essenciais ausentes"
+            "description": "JSON inválido ou campos estruturais ausentes",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": {
+                  "ok": false,
+                  "error": "Informe ao menos \"templateId\", \"title\", \"code\" ou \"steps\"."
+                }
+              }
+            }
           }
         }
       }
@@ -113,20 +340,59 @@
       "post": {
         "operationId": "renderPdf",
         "summary": "Gerar binário PDF A4 vetorial diretamente",
+        "description": "Endpoint dedicado para geração direta de PDF A4 binário (fontes Helvetica e Courier, acentuação PT-BR completa, suporte aos modos pop e manual) sem persistência em nuvem.",
         "parameters": [
           {
             "name": "download",
             "in": "query",
             "required": false,
-            "schema": { "type": "string", "enum": ["true", "false"] },
-            "description": "Se true, usa Content-Disposition: attachment."
+            "schema": { "type": "string", "enum": ["true", "false"], "default": "false" },
+            "description": "Se true, usa Content-Disposition: attachment; caso contrário, inline."
           }
         ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/CreatePOPInput" }
+              "schema": {
+                "oneOf": [
+                  { "$ref": "#/components/schemas/CreatePOPInput" },
+                  { "$ref": "#/components/schemas/POPExportEnvelope" }
+                ]
+              },
+              "examples": {
+                "manualPdf": {
+                  "summary": "Gerar PDF de Manual",
+                  "value": {
+                    "documentType": "manual",
+                    "layoutId": "manual-editorial",
+                    "primaryColor": "#3E2723",
+                    "title": "Manual Rápido de Café Passado",
+                    "subtitle": "Proporções e preparo",
+                    "steps": [
+                      {
+                        "title": "Aquecer a água",
+                        "action": "Ferva a água e aguarde 30 segundos antes de despejar."
+                      }
+                    ]
+                  }
+                },
+                "popPdf": {
+                  "summary": "Gerar PDF de POP",
+                  "value": {
+                    "documentType": "pop",
+                    "code": "POP-010",
+                    "title": "Abertura de Chamado N1",
+                    "author": "Equipe Suporte",
+                    "steps": [
+                      {
+                        "title": "Classificar impacto",
+                        "action": "Registrar prioridade e sistema afetado."
+                      }
+                    ]
+                  }
+                }
+              }
             }
           }
         },
@@ -140,7 +406,16 @@
             }
           },
           "400": {
-            "description": "JSON inválido ou campos essenciais ausentes"
+            "description": "JSON inválido ou campos essenciais ausentes",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" },
+                "example": {
+                  "ok": false,
+                  "error": "Informe ao menos \"templateId\", \"title\", \"code\" ou \"steps\"."
+                }
+              }
+            }
           }
         }
       }
@@ -148,21 +423,97 @@
     "/validate": {
       "post": {
         "operationId": "validatePop",
-        "summary": "Validar e normalizar um POP ou envelope genpop.document.v1",
+        "summary": "Validar e normalizar um POP, Manual ou envelope genpop.document.v1",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": { "type": "object" }
+              "schema": {
+                "oneOf": [
+                  { "$ref": "#/components/schemas/CreatePOPInput" },
+                  { "$ref": "#/components/schemas/POPDocument" },
+                  { "$ref": "#/components/schemas/POPExportEnvelope" }
+                ]
+              },
+              "example": {
+                "code": "POP-VAL-01",
+                "title": "Conferência de Payload",
+                "primaryColor": "#1E3A8A",
+                "steps": [
+                  {
+                    "title": "Checar integridade",
+                    "action": "Validar campos obrigatórios antes de exportar."
+                  }
+                ]
+              }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Documento válido (com eventuais avisos de normalização)"
+            "description": "Documento válido (com eventuais avisos de normalização)",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ValidateResponse" },
+                "example": {
+                  "ok": true,
+                  "valid": true,
+                  "filename": "POP-VAL-01_v1.0.json",
+                  "warnings": [],
+                  "envelope": {
+                    "schema": "genpop.document.v1",
+                    "exportedAt": "2026-12-16T21:50:00.000Z",
+                    "document": {
+                      "id": "pop-1234",
+                      "updatedAt": "2026-12-16T21:50:00.000Z",
+                      "documentType": "pop",
+                      "layoutId": "classic-institutional",
+                      "primaryColor": "#1E3A8A",
+                      "logoBase64": null,
+                      "organizationName": "",
+                      "code": "POP-VAL-01",
+                      "title": "Conferência de Payload",
+                      "subtitle": "",
+                      "version": "1.0",
+                      "status": "Rascunho",
+                      "effectiveDate": "",
+                      "reviewDate": "",
+                      "department": "",
+                      "author": "",
+                      "approver": "",
+                      "classification": "Uso Interno",
+                      "objective": "",
+                      "applicability": "",
+                      "prerequisites": [],
+                      "steps": [],
+                      "exceptions": [],
+                      "completionCriteria": ""
+                    }
+                  },
+                  "markdown": "# POP-VAL-01 — Conferência de Payload\n..."
+                }
+              }
+            }
           },
           "400": {
-            "description": "Erros estruturais no payload"
+            "description": "Erros estruturais no payload ou JSON malformado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/ValidateErrorResponse" },
+                    { "$ref": "#/components/schemas/ErrorResponse" }
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "valid": false,
+                  "errors": [
+                    "Informe ao menos um campo estrutural do POP (\"title\", \"code\" ou \"steps\")."
+                  ]
+                }
+              }
+            }
           }
         }
       }
@@ -204,12 +555,81 @@
           "escalation": { "type": "string" }
         }
       },
+      "POPDocument": {
+        "type": "object",
+        "required": [
+          "id",
+          "updatedAt",
+          "layoutId",
+          "primaryColor",
+          "code",
+          "title",
+          "version",
+          "status",
+          "steps"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "documentType": {
+            "type": "string",
+            "enum": ["pop", "manual"],
+            "default": "pop"
+          },
+          "layoutId": {
+            "type": "string",
+            "enum": [
+              "classic-institutional",
+              "modern-cards",
+              "manual-editorial",
+              "manual-modern"
+            ]
+          },
+          "primaryColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "logoBase64": { "type": ["string", "null"] },
+          "organizationName": { "type": "string" },
+          "code": { "type": "string" },
+          "title": { "type": "string" },
+          "subtitle": { "type": "string" },
+          "version": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": ["Rascunho", "Em Revisão", "Vigente", "Obsoleto"]
+          },
+          "effectiveDate": { "type": "string" },
+          "reviewDate": { "type": "string" },
+          "department": { "type": "string" },
+          "author": { "type": "string" },
+          "approver": { "type": "string" },
+          "classification": { "type": "string" },
+          "objective": { "type": "string" },
+          "applicability": { "type": "string" },
+          "prerequisites": { "type": "array", "items": { "type": "string" } },
+          "steps": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/StepBlock" }
+          },
+          "exceptions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ExceptionItem" }
+          },
+          "completionCriteria": { "type": "string" }
+        }
+      },
       "CreatePOPInput": {
         "type": "object",
         "properties": {
           "templateId": {
             "type": "string",
-            "enum": ["blank", "ti-infra", "admin-rh", "operacoes-atendimento"]
+            "enum": [
+              "blank",
+              "ti-infra",
+              "admin-rh",
+              "operacoes-atendimento",
+              "manual-blank",
+              "manual-sistema",
+              "manual-onboarding"
+            ]
           },
           "documentType": {
             "type": "string",
@@ -268,11 +688,12 @@
         "properties": {
           "schema": { "type": "string", "const": "genpop.document.v1" },
           "exportedAt": { "type": "string", "format": "date-time" },
-          "document": { "type": "object" }
+          "document": { "$ref": "#/components/schemas/POPDocument" }
         }
       },
       "CreatePOPResponse": {
         "type": "object",
+        "required": ["ok", "filename", "schema", "envelope", "markdown"],
         "properties": {
           "ok": { "type": "boolean" },
           "filename": { "type": "string" },
@@ -287,6 +708,87 @@
           },
           "envelope": { "$ref": "#/components/schemas/POPExportEnvelope" },
           "markdown": { "type": "string" }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "required": ["ok", "service", "schema", "stateless", "endpoints"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "service": { "type": "string" },
+          "schema": { "type": "string" },
+          "stateless": { "type": "boolean" },
+          "docs": { "type": "string", "format": "uri" },
+          "llmsTxt": { "type": "string", "format": "uri" },
+          "openapi": { "type": "string", "format": "uri" },
+          "mcpDiscovery": { "type": "string", "format": "uri" },
+          "endpoints": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      },
+      "TemplateSummary": {
+        "type": "object",
+        "required": ["id", "documentType", "name", "subtitle", "badge"],
+        "properties": {
+          "id": { "type": "string" },
+          "documentType": { "type": "string", "enum": ["pop", "manual"] },
+          "name": { "type": "string" },
+          "subtitle": { "type": "string" },
+          "badge": { "type": "string" }
+        }
+      },
+      "TemplatesListResponse": {
+        "type": "object",
+        "required": ["ok", "templates"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "templates": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TemplateSummary" }
+          }
+        }
+      },
+      "TemplateDetailResponse": {
+        "type": "object",
+        "required": ["ok", "template", "filename", "envelope", "markdown"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "template": { "$ref": "#/components/schemas/TemplateSummary" },
+          "filename": { "type": "string" },
+          "envelope": { "$ref": "#/components/schemas/POPExportEnvelope" },
+          "markdown": { "type": "string" }
+        }
+      },
+      "ValidateResponse": {
+        "type": "object",
+        "required": ["ok", "valid", "filename", "warnings", "envelope", "markdown"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "valid": { "type": "boolean", "const": true },
+          "filename": { "type": "string" },
+          "warnings": { "type": "array", "items": { "type": "string" } },
+          "envelope": { "$ref": "#/components/schemas/POPExportEnvelope" },
+          "markdown": { "type": "string" }
+        }
+      },
+      "ValidateErrorResponse": {
+        "type": "object",
+        "required": ["ok", "valid", "errors"],
+        "properties": {
+          "ok": { "type": "boolean", "const": false },
+          "valid": { "type": "boolean", "const": false },
+          "errors": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["ok", "error"],
+        "properties": {
+          "ok": { "type": "boolean", "const": false },
+          "error": { "type": "string" },
+          "details": { "type": "array", "items": { "type": "string" } }
         }
       }
     }

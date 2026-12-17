@@ -530,11 +530,17 @@ const data = await res.json();`,
   "service": "genpop-api",
   "schema": "genpop.document.v1",
   "stateless": true,
+  "docs": "https://docs.pop.eipiai.uk",
+  "llmsTxt": "https://docs.pop.eipiai.uk/llms.txt",
+  "openapi": "https://pop.eipiai.uk/api/openapi.json",
+  "mcpDiscovery": "https://pop.eipiai.uk/.well-known/mcp.json",
   "endpoints": [
     "GET /api/health",
     "GET /api/templates",
     "POST /api/pop",
-    "POST /api/validate"
+    "POST /api/pdf",
+    "POST /api/validate",
+    "GET /api/openapi.json"
   ]
 }`,
                 },
@@ -567,8 +573,15 @@ const data = await res.json();`,
               title="Query Parameters"
               params={[
                 {
+                  name: 'type',
+                  type: "'pop' | 'manual' | 'all'",
+                  defaultValue: "'pop'",
+                  description:
+                    'Filtra a listagem por tipo quando ?id não é informado. Use manual para os 3 modelos de Manual ou all para todos os 7.',
+                },
+                {
                   name: 'id',
-                  type: "'blank' | 'ti-infra' | 'admin-rh' | 'operacoes-atendimento'",
+                  type: "'blank' | 'ti-infra' | 'admin-rh' | 'operacoes-atendimento' | 'manual-blank' | 'manual-sistema' | 'manual-onboarding'",
                   description:
                     'Opcional. Quando informado, devolve o documento completo (envelope genpop.document.v1) e sua versão Markdown.',
                 },
@@ -581,11 +594,14 @@ const data = await res.json();`,
                 {
                   id: 'curl',
                   label: 'cURL',
-                  code: `# Listar todos os modelos
+                  code: `# Listar modelos de POP (padrão) ou Manuais
 curl "${baseUrl}/templates"
+curl "${baseUrl}/templates?type=manual"
+curl "${baseUrl}/templates?type=all"
 
 # Obter modelo específico completo
-curl "${baseUrl}/templates?id=ti-infra"`,
+curl "${baseUrl}/templates?id=ti-infra"
+curl "${baseUrl}/templates?id=manual-sistema"`,
                 },
                 {
                   id: 'js',
@@ -640,14 +656,14 @@ const { filename, envelope, markdown } = await res.json();`,
                     type: "'json' | 'pdf'",
                     defaultValue: "'json'",
                     description:
-                      'Quando pdf, responde diretamente com application/pdf A4 binário em vez do JSON.',
+                      'json (padrão) ou pdf (retorna application/pdf direto; para PDF dedicado recomenda-se POST /api/pdf).',
                   },
                   {
                     name: 'download',
                     type: "'true' | 'false'",
                     defaultValue: "'false'",
                     description:
-                      'Quando true, força header Content-Disposition: attachment no .json (ou no .pdf se format=pdf).',
+                      'Matriz format × download: format=json&download=true baixa apenas o envelope .json; format=pdf&download=true baixa o .pdf como anexo.',
                   },
                 ]}
               />
@@ -693,11 +709,14 @@ data = res.json()`,
   "ok": true,
   "filename": "POP-TI-042_v1.0.json",
   "schema": "genpop.document.v1",
+  "openUrl": "https://pop.eipiai.uk/#doc=...",
+  "pdfUrl": "https://pop.eipiai.uk/#doc=...&export=pdf",
   "envelope": {
     "schema": "genpop.document.v1",
     "exportedAt": "2026-12-16T15:30:00.000Z",
     "document": {
       "id": "pop-...",
+      "documentType": "pop",
       "code": "POP-TI-042",
       "title": "Rotação Trimestral de Chaves e Credenciais de Serviço",
       "steps": [ ... ]
@@ -789,6 +808,19 @@ r = requests.post(
 )
 with open("manual.pdf", "wb") as f:
     f.write(r.content)`,
+                },
+                {
+                  id: 'resp',
+                  label: 'Headers 200 / Erro 400',
+                  code: `HTTP/1.1 200 OK
+Content-Type: application/pdf
+Content-Disposition: attachment; filename="MANUAL-RAPIDO-DE-OPERACAO_v1.0.pdf"
+
+# Em caso de payload inválido (HTTP 400):
+{
+  "ok": false,
+  "error": "Informe ao menos \\"templateId\\", \\"title\\", \\"code\\" ou \\"steps\\"."
+}`,
                 },
               ]}
             />

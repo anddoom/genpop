@@ -70,9 +70,9 @@ export const NAV_GROUPS: NavGroup[] = [
 export const POP_CREATE_PARAMS: ParamSpec[] = [
   {
     name: 'templateId',
-    type: "'blank' | 'ti-infra' | 'admin-rh' | 'operacoes-atendimento'",
+    type: "'blank' | 'ti-infra' | 'admin-rh' | 'operacoes-atendimento' | 'manual-blank' | 'manual-sistema' | 'manual-onboarding'",
     description:
-      'Modelo inicial opcional usado como base antes de aplicar os campos enviados.',
+      'Modelo inicial opcional (POP ou Manual) usado como base antes de aplicar os campos enviados.',
   },
   {
     name: 'documentType',

@@ -1,9 +1,10 @@
-import { POP_TEMPLATES } from '../data/templates';
+import { MANUAL_TEMPLATES, POP_TEMPLATES } from '../data/templates';
 import type {
   CalloutType,
   DocumentStatus,
   DocumentType,
   LayoutId,
+  ManualTemplateId,
   POPDocument,
   TemplateId,
 } from '../types/pop';
@@ -12,7 +13,7 @@ import { buildSafeJsonFilename } from './jsonFile';
 import { normalizePOPDocument } from './storage';
 
 export interface CreatePOPInput {
-  templateId?: TemplateId;
+  templateId?: TemplateId | ManualTemplateId;
   documentType?: DocumentType;
   layoutId?: LayoutId;
   primaryColor?: string;
@@ -64,8 +65,9 @@ export function createPOPFromInput(input: CreatePOPInput): {
   envelope: POPExportEnvelope;
   filename: string;
 } {
+  const allTemplates = [...POP_TEMPLATES, ...MANUAL_TEMPLATES];
   const baseTpl = input.templateId
-    ? POP_TEMPLATES.find((t) => t.id === input.templateId)?.create()
+    ? allTemplates.find((t) => t.id === input.templateId)?.create()
     : undefined;
 
   const isManual = input.documentType === 'manual';

@@ -54,6 +54,33 @@ describe('Cloudflare Pages Functions API', () => {
       makeContext('https://genpop.local/api/templates?id=nao-existe')
     );
     expect(missingRes.status).toBe(404);
+
+    const manualListRes = await templatesGet(
+      makeContext('https://genpop.local/api/templates?type=manual')
+    );
+    expect(manualListRes.status).toBe(200);
+    const manualListBody = await manualListRes.json();
+    expect(manualListBody.templates).toHaveLength(3);
+    expect(manualListBody.templates[0].documentType).toBe('manual');
+
+    const allListRes = await templatesGet(
+      makeContext('https://genpop.local/api/templates?type=all')
+    );
+    expect(allListRes.status).toBe(200);
+    const allListBody = await allListRes.json();
+    expect(allListBody.templates).toHaveLength(7);
+
+    const manualOneRes = await templatesGet(
+      makeContext('https://genpop.local/api/templates?id=manual-sistema')
+    );
+    expect(manualOneRes.status).toBe(200);
+    const manualOneBody = await manualOneRes.json();
+    expect(manualOneBody.envelope.document.documentType).toBe('manual');
+
+    const badTypeRes = await templatesGet(
+      makeContext('https://genpop.local/api/templates?type=desconhecido')
+    );
+    expect(badTypeRes.status).toBe(400);
   });
 
   it('creates a normalized genpop.document.v1 POP and Markdown on POST /api/pop', async () => {
@@ -164,6 +191,12 @@ describe('Cloudflare Pages Functions API', () => {
     const oaBody = await oaRes.json();
     expect(oaBody.openapi).toBe('3.1.0');
     expect(oaBody.servers[0].url).toBe('https://pop.eipiai.uk/api');
+    expect(oaBody.components.schemas.POPDocument).toBeDefined();
+    expect(oaBody.components.schemas.ErrorResponse).toBeDefined();
+    expect(oaBody.components.schemas.ValidateResponse).toBeDefined();
+    expect(oaBody.components.schemas.TemplatesListResponse).toBeDefined();
+    expect(oaBody.components.schemas.HealthResponse).toBeDefined();
+    expect(oaBody.paths['/pop'].post.requestBody.content['application/json'].examples.manualExemplo).toBeDefined();
 
     const mcpRes = await mcpDiscoveryGet();
     expect(mcpRes.status).toBe(200);

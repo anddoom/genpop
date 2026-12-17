@@ -41,8 +41,8 @@ Resposta `200 OK`:
 ```
 
 ### `GET /api/templates`
-Lista os 4 modelos padrão ou retorna um modelo específico com `?id=<templateId>`.
-Valores de `id`: `blank`, `ti-infra`, `admin-rh`, `operacoes-atendimento`.
+Lista modelos de POP (padrão, `?type=pop`), Manuais (`?type=manual`) ou todos (`?type=all`), ou retorna um modelo específico com `?id=<templateId>`.
+Valores de `id`: `blank`, `ti-infra`, `admin-rh`, `operacoes-atendimento`, `manual-blank`, `manual-sistema`, `manual-onboarding`.
 
 Exemplo:
 ```bash

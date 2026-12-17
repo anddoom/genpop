@@ -14,7 +14,7 @@
 ## API HTTP (Stateless)
 
 - `GET https://pop.eipiai.uk/api/health` — Status do serviço e schema ativo (`genpop.document.v1`)
-- `GET https://pop.eipiai.uk/api/templates` — Lista os 4 modelos (`blank`, `ti-infra`, `admin-rh`, `operacoes-atendimento`); aceita `?id=<templateId>`
+- `GET https://pop.eipiai.uk/api/templates` — Lista modelos POP (`?type=pop`, padrão) ou Manuais (`?type=manual` / `?type=all`); aceita `?id=<templateId>` (`blank`, `ti-infra`, `admin-rh`, `operacoes-atendimento`, `manual-blank`, `manual-sistema`, `manual-onboarding`)
 - `POST https://pop.eipiai.uk/api/pop` — Normaliza POP/Manual (`documentType: 'pop' | 'manual'`) e retorna `{ ok, filename, schema, openUrl, pdfUrl, envelope, markdown }`; aceita `?format=pdf` ou `?download=true`
 - `POST https://pop.eipiai.uk/api/pdf` — Gera e retorna diretamente o binário `application/pdf` A4 vetorial (`Helvetica` + `Courier`, aceita `?download=true`)
 - `POST https://pop.eipiai.uk/api/validate` — Valida e normaliza um JSON bruto ou envelope `genpop.document.v1`
