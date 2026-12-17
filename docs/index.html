@@ -8,7 +8,7 @@
     <title>GenPoP Docs — Documentação da API &amp; MCP</title>
     <meta
       name="description"
-      content="API HTTP stateless aberta (CORS *): GET /api/health, GET /api/templates, POST /api/pop (retorna JSON, Markdown, openUrl/pdfUrl), POST /api/pdf (binário application/pdf A4 direto), POST /api/validate em https://pop.eipiai.uk/api. OpenAPI 3.1: https://docs.pop.eipiai.uk/openapi.json | 1 página: https://docs.pop.eipiai.uk/#full-reference"
+      content="API HTTP stateless sem autenticação: gera JSON (genpop.document.v1), Markdown e PDF A4 binário direto via POST /api/pdf (ou POST /api/pop?format=pdf), além de openUrl/pdfUrl para navegador e ChatGPT Actions. OpenAPI 3.1 (v1.2.0): https://docs.pop.eipiai.uk/openapi.json"
     />
     <link rel="canonical" href="https://docs.pop.eipiai.uk" />
     <link
@@ -37,7 +37,7 @@
         "url": "https://pop.eipiai.uk/api",
         "documentation": "https://docs.pop.eipiai.uk/",
         "termsOfService": "https://pop.eipiai.uk/privacidade",
-        "description": "API HTTP stateless (sem autenticação, CORS *, zero persistência em nuvem) com endpoints GET /api/health, GET /api/templates, POST /api/pop e POST /api/validate, além de MCP Server local (5 tools stdio) para criação de POPs e Manuais no schema genpop.document.v1. OpenAPI 3.1 em https://docs.pop.eipiai.uk/openapi.json e Markdown completo em https://docs.pop.eipiai.uk/llms-full.txt."
+        "description": "API HTTP stateless sem autenticação (CORS *, zero persistência em nuvem): gera JSON (genpop.document.v1), Markdown e PDF A4 binário direto via POST /api/pdf, com endpoints GET /api, GET /api/health (apiVersion 1.2.0), GET /api/templates (4 POP + 3 Manuais), POST /api/pop (retorna warnings, openUrl/pdfUrl para navegador e ChatGPT Actions), POST /api/pdf, POST /api/validate e GET /api/openapi.json, além de MCP Server local (5 tools stdio)."
       }
     </script>
   </head>
@@ -45,83 +45,53 @@
     <div id="root">
       <main style="max-width: 880px; margin: 0 auto; padding: 32px 20px; font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #e4e4e7;">
         <header>
-          <h1>GenPoP Docs — Documentação Oficial da API &amp; MCP</h1>
+          <h1>GenPoP Docs — Documentação Oficial da API HTTP &amp; MCP</h1>
           <p>
-            Documentação pública do <strong>GenPoP</strong> (PoPs e Manuais): aplicação web 100% client-side
-            (<a href="https://pop.eipiai.uk">https://pop.eipiai.uk</a>), API HTTP stateless
-            (<code>https://pop.eipiai.uk/api</code>) e servidor MCP local (<code>stdio</code>) com exportação vetorial de PDF A4.
+            <strong>API HTTP stateless sem autenticação (<code>https://pop.eipiai.uk/api</code>):</strong>
+            gera JSON (<code>genpop.document.v1</code>), Markdown e <strong>PDF A4 binário direto via <code>POST /api/pdf</code></strong>, além de links <code>openUrl</code>/<code>pdfUrl</code> para navegador e ChatGPT Actions, app web 100% client-side (<a href="https://pop.eipiai.uk">https://pop.eipiai.uk</a>) e MCP Server local (<code>stdio</code>).
           </p>
         </header>
 
         <section aria-labelledby="specs-links">
           <h2 id="specs-links">Especificações Machine-Readable (Acesso Público)</h2>
           <ul>
-            <li><strong>OpenAPI 3.1 JSON:</strong> <a href="/openapi.json">https://docs.pop.eipiai.uk/openapi.json</a> (espelhado em <a href="https://pop.eipiai.uk/api/openapi.json">https://pop.eipiai.uk/api/openapi.json</a>)</li>
-            <li><strong>LLMs Index (Markdown):</strong> <a href="/llms.txt">https://docs.pop.eipiai.uk/llms.txt</a></li>
+            <li><strong>Índice JSON da API:</strong> <a href="https://pop.eipiai.uk/api">https://pop.eipiai.uk/api</a></li>
+            <li><strong>OpenAPI 3.1 JSON (v1.2.0):</strong> <a href="/openapi.json">https://docs.pop.eipiai.uk/openapi.json</a> (espelhado em <a href="https://pop.eipiai.uk/api/openapi.json">https://pop.eipiai.uk/api/openapi.json</a>)</li>
+            <li><strong>LLMs Index (Markdown):</strong> <a href="/llms.txt">https://docs.pop.eipiai.uk/llms.txt</a> (também em <a href="/.well-known/llms.txt">/.well-known/llms.txt</a>)</li>
             <li><strong>Documentação Completa (Markdown):</strong> <a href="/llms-full.txt">https://docs.pop.eipiai.uk/llms-full.txt</a></li>
             <li><strong>Manifesto MCP Discovery:</strong> <a href="https://pop.eipiai.uk/.well-known/mcp.json">https://pop.eipiai.uk/.well-known/mcp.json</a></li>
             <li><strong>Política de Privacidade (LGPD):</strong> <a href="https://pop.eipiai.uk/privacidade">https://pop.eipiai.uk/privacidade</a></li>
           </ul>
         </section>
 
-        <section aria-labelledby="arquitetura">
-          <h2 id="arquitetura">1. Arquitetura, Dados &amp; Armazenamento</h2>
+        <section aria-labelledby="canais">
+          <h2 id="canais">1. Qual Canal Usar?</h2>
           <ul>
-            <li><strong>Acesso Público:</strong> Toda a documentação, especificação OpenAPI e endpoints da API são públicos e não exigem login ou chave de API.</li>
-            <li><strong>Banco de Dados / Nuvem:</strong> Nenhum. O serviço é 100% stateless no servidor; na aplicação web os documentos ficam apenas no <code>localStorage</code> do navegador do usuário e podem ser exportados em <code>.json</code> ou <code>.pdf</code>.</li>
-            <li><strong>Autenticação &amp; CORS:</strong> Endpoints abertos com <code>Access-Control-Allow-Origin: *</code> e suporte a preflight <code>OPTIONS</code>.</li>
-            <li><strong>Schema Oficial:</strong> <code>genpop.document.v1</code> (suporta POPs institucionais e Manuais/Guias práticos).</li>
+            <li><strong>HTTP direto / cURL / Python / n8n / scripts:</strong> chame <code>POST https://pop.eipiai.uk/api/pdf</code> para baixar o binário <code>application/pdf</code> A4 na hora, ou <code>POST /api/pop</code> para JSON + Markdown.</li>
+            <li><strong>ChatGPT Custom GPT Actions:</strong> importe <code>https://pop.eipiai.uk/api/openapi.json</code> e chame <code>POST /api/pop</code> (sem <code>format=pdf</code>); Actions não manipulam bem resposta binária — devolva <code>pdfUrl</code> / <code>openUrl</code> ao usuário.</li>
+            <li><strong>MCP Server Local (Antigravity, Claude Desktop, Cursor):</strong> transporte <code>stdio</code> (<code>node e:/GenPoP/mcp/dist/index.mjs</code>) com 5 tools e renderização <code>@react-pdf/renderer</code> (suporta <code>logoBase64</code>).</li>
+            <li><strong>Banco de Dados / Auth:</strong> zero persistência em nuvem e endpoints abertos com <code>Access-Control-Allow-Origin: *</code>.</li>
           </ul>
         </section>
 
         <section aria-labelledby="api-endpoints">
           <h2 id="api-endpoints">2. Endpoints da API HTTP (Base: https://pop.eipiai.uk/api)</h2>
           <ul>
-            <li>
-              <strong><code>GET /api/health</code></strong> — Retorna status operacional, schema ativo (<code>genpop.document.v1</code>), lista de endpoints e links de descoberta (<code>openapi</code>, <code>mcp</code>, <code>docs</code>).
-            </li>
-            <li>
-              <strong><code>GET /api/templates</code></strong> — Lista os 4 modelos POP (<code>?type=pop</code>, padrão), os 3 modelos de Manual (<code>?type=manual</code>) ou todos (<code>?type=all</code>). Aceita <code>?id=&lt;templateId&gt;</code> (POP ou Manual) para retornar o envelope completo + Markdown.
-            </li>
-            <li>
-              <strong><code>POST /api/pop</code></strong> — Recebe JSON parcial ou completo (<code>CreatePOPInput</code>), aplica normalização e gera <code>{ ok, filename, schema, openUrl, pdfUrl, envelope, markdown }</code>. Aceita <code>?format=pdf</code> para retornar o PDF direto ou <code>?download=true</code> para download com <code>Content-Disposition: attachment</code>.
-            </li>
-            <li>
-              <strong><code>POST /api/pdf</code></strong> — Gera e retorna diretamente o binário <code>application/pdf</code> A4 vetorial (fontes <code>Helvetica</code> e <code>Courier</code>, suporte completo a POPs e Manuais).
-            </li>
-            <li>
-              <strong><code>POST /api/validate</code></strong> — Valida um objeto <code>POPDocument</code> ou envelope <code>genpop.document.v1</code>, retornando <code>{ ok, valid, warnings, filename, envelope, markdown }</code> (<code>200</code>) ou <code>{ ok: false, valid: false, errors }</code> (<code>400</code>).
-            </li>
+            <li><strong><code>GET /api</code></strong> — Índice JSON da API e links de descoberta.</li>
+            <li><strong><code>GET /api/health</code></strong> — Status operacional, <code>apiVersion</code> (<code>1.2.0</code>), schema ativo (<code>genpop.document.v1</code>) e endpoints.</li>
+            <li><strong><code>GET /api/templates</code></strong> — Lista os 4 POPs (<code>?type=pop</code>), 3 Manuais (<code>?type=manual</code>) ou todos os 7 (<code>?type=all</code>). Aceita <code>?id=&lt;templateId&gt;</code>.</li>
+            <li><strong><code>POST /api/pdf</code></strong> — Gera e retorna diretamente o binário <code>application/pdf</code> A4 (fontes <code>Helvetica</code>/<code>Courier</code> WinAnsi, POPs e Manuais; aceita <code>?download=true</code>; avisos no header <code>X-GenPoP-Warnings</code>).</li>
+            <li><strong><code>POST /api/pop</code></strong> — Normaliza POP/Manual e retorna <code>{ ok, filename, schema, warnings, openUrl, pdfUrl, envelope, markdown }</code> (aceita <code>?format=pdf</code> e <code>?download=true</code>).</li>
+            <li><strong><code>POST /api/validate</code></strong> — Valida payload ou envelope e reporta <code>warnings</code> (inclusive para campos desconhecidos) ou <code>errors</code> (<code>400</code>).</li>
           </ul>
         </section>
 
-        <section aria-labelledby="mcp-tools">
-          <h2 id="mcp-tools">3. MCP Server Local (stdio) &amp; 5 Tools</h2>
-          <p>
-            O servidor MCP roda localmente via <code>stdio</code> (<code>node e:/GenPoP/mcp/dist/index.mjs</code>), sem telemetria e com geração de PDF A4 vetorial via <code>@react-pdf/renderer</code>:
-          </p>
-          <ol>
-            <li><code>genpop_list_templates</code> — Parâmetro opcional <code>templateId</code> (<code>blank | ti-infra | admin-rh | operacoes-atendimento</code>).</li>
-            <li><code>genpop_create_pop</code> — Cria/normaliza POP com os campos de <code>POPDocument</code>, <code>templateId?</code> e gravação opcional em disco (<code>outputJsonPath?</code>).</li>
-            <li><code>genpop_validate_pop</code> — Valida via <code>inputJsonPath?</code>, <code>jsonText?</code> ou <code>document?</code>.</li>
-            <li><code>genpop_render_markdown</code> — Converte um POP validado em Markdown estruturado.</li>
-            <li><code>genpop_export_pdf</code> — Renderiza PDF A4 vetorial no caminho local informado em <code>outputPdfPath?</code>.</li>
-          </ol>
-        </section>
-
         <section aria-labelledby="schema-doc">
-          <h2 id="schema-doc">4. Schema POPDocument (genpop.document.v1)</h2>
-          <p>Principais campos suportados pelo documento:</p>
+          <h2 id="schema-doc">3. Schema, Aliases de Manual &amp; Limites</h2>
           <ul>
-            <li><code>documentType</code>: <code>'pop' | 'manual'</code> (padrão <code>'pop'</code>)</li>
-            <li><code>layoutId</code>: <code>'classic-institutional' | 'modern-cards' | 'manual-editorial' | 'manual-modern'</code></li>
-            <li><code>primaryColor</code>: string hex <code>#RRGGBB</code> (padrão <code>'#1E3A8A'</code>)</li>
-            <li><code>logoBase64</code>: <code>string | null</code> (Data URL PNG/JPEG)</li>
-            <li><code>organizationName</code>, <code>code</code> (padrão <code>'POP-001'</code>), <code>title</code>, <code>subtitle</code> (opcional para Manuais), <code>version</code> (padrão <code>'1.0'</code>), <code>status</code> (<code>'Rascunho' | 'Em Revisão' | 'Vigente' | 'Obsoleto'</code>), <code>effectiveDate</code>, <code>reviewDate</code>, <code>department</code>, <code>author</code>, <code>approver</code>, <code>classification</code></li>
-            <li><code>objective</code>, <code>applicability</code>, <code>prerequisites</code> (<code>string[]</code>)</li>
-            <li><code>steps</code>: lista de <code>{ id?, title, role?, action, substeps?: string[], callouts?: Array&lt;{ id?, type: 'warning' | 'example' | 'tip', content }&gt; }</code></li>
-            <li><code>exceptions</code>: lista de <code>{ id?, scenario, action, escalation }</code></li>
-            <li><code>completionCriteria</code>: string</li>
+            <li><strong>Obrigatoriedade mínima:</strong> informe ao menos um entre <code>templateId</code>, <code>title</code>, <code>code</code>, <code>steps</code> (ou <code>chapters</code>/<code>sections</code>).</li>
+            <li><strong>Aliases aceitos no modo Manual:</strong> <code>intro</code>/<code>introduction</code> → <code>objective</code>; <code>audience</code>/<code>targetAudience</code> → <code>applicability</code>; <code>requirements</code> → <code>prerequisites</code>; <code>chapters</code>/<code>sections</code> → <code>steps</code>; <code>faq</code>/<code>troubleshooting</code> → <code>exceptions</code>.</li>
+            <li><strong>Limites:</strong> <code>openUrl</code>/<code>pdfUrl</code> têm teto de <code>12.000</code> chars em <code>#doc=</code>; <code>logoBase64</code> é renderizado no Web App e MCP (ignorado no <code>/api/pdf</code>); payload recomendado até ~1 MB; sem rate-limit artificial.</li>
           </ul>
         </section>
       </main>

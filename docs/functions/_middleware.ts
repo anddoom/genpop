@@ -20,6 +20,21 @@ export async function onRequest(context: DocsPagesContext): Promise<Response> {
     url.pathname === '/index.html' ||
     (!url.pathname.includes('.') && !url.pathname.startsWith('/assets/'));
 
+  if (url.pathname === '/.well-known/llms.txt' && context.env.ASSETS) {
+    const llmsRes = await context.env.ASSETS.fetch(new URL('/llms.txt', url.origin));
+    if (llmsRes.ok) {
+      const headers = {
+        'Content-Type': 'text/markdown; charset=utf-8',
+        'Vary': 'Accept',
+        'Access-Control-Allow-Origin': '*',
+      };
+      return new Response(context.request.method === 'HEAD' ? null : llmsRes.body, {
+        status: 200,
+        headers,
+      });
+    }
+  }
+
   if (wantsMarkdown && isHtmlRoute && context.env.ASSETS) {
     const mdUrl = new URL('/llms-full.txt', url.origin);
     const mdResponse = await context.env.ASSETS.fetch(mdUrl);

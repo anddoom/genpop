@@ -61,16 +61,16 @@ export function DocPages({ pageId, baseUrl, onNavigate }: DocPagesProps) {
               Documentação GenPoP
             </h1>
             <p className="text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-              Padronize a criação de <strong>POPs (Procedimentos Operacionais Padrão)</strong> por agentes de IA e automações usando a{' '}
-              <strong>API HTTP stateless</strong> ou o{' '}
-              <strong>MCP Server local</strong> com geração vetorial de PDF A4.
+              <strong>API HTTP stateless sem autenticação:</strong> gera JSON (<code>genpop.document.v1</code>), Markdown e{' '}
+              <strong>PDF A4 binário direto via <code>POST /api/pdf</code></strong>, além de links <code>openUrl</code>/<code>pdfUrl</code> para navegador e ChatGPT Actions, e{' '}
+              <strong>MCP Server local (<code>stdio</code>)</strong> para POPs e Manuais.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <button
               type="button"
-              onClick={() => onNavigate('endpoint-pop')}
+              onClick={() => onNavigate('endpoint-pdf')}
               className="group rounded-xl border border-zinc-200 bg-white p-5 text-left hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:border-zinc-600 transition-all cursor-pointer"
             >
               <div className="flex items-center justify-between mb-3">
@@ -80,11 +80,11 @@ export function DocPages({ pageId, baseUrl, onNavigate }: DocPagesProps) {
                 <ArrowRight className="h-4 w-4 text-zinc-400 group-hover:translate-x-0.5 transition-transform" />
               </div>
               <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                API HTTP
+                API HTTP (PDF Binário, JSON &amp; Markdown)
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-                Envie etapas e metadados via <code>POST /api/pop</code> e receba o JSON oficial{' '}
-                <code>genpop.document.v1</code> + Markdown sem salvar dados em nuvem.
+                Chame <code>POST /api/pdf</code> para baixar o PDF A4 direto ou <code>POST /api/pop</code> para receber{' '}
+                <code>genpop.document.v1</code>, Markdown e <code>openUrl</code>/<code>pdfUrl</code>.
               </p>
             </button>
 
@@ -151,10 +151,63 @@ export function DocPages({ pageId, baseUrl, onNavigate }: DocPagesProps) {
             <div className="flex items-start gap-2">
               <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5" />
               <p>
-                A API HTTP é <strong>100% stateless</strong>: processa o payload em memória, normaliza os IDs e retorna o JSON/Markdown imediatamente, sem gravar em banco de dados, logs de conteúdo ou armazenamento em nuvem. Para ambientes corporativos restritos, utilize o <strong>MCP Server local</strong>.
+                A API HTTP é <strong>100% stateless</strong>: processa o payload em memória e devolve JSON, Markdown ou o binário <strong>PDF A4</strong> imediatamente, sem banco de dados, logs de conteúdo ou nuvem. Para renderizar <code>logoBase64</code> em disco local sem rede, utilize o <strong>MCP Server local</strong>.
               </p>
             </div>
           </Callout>
+
+          {/* Tabela comparativa de canais */}
+          <section className="space-y-3 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/40">
+            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+              Qual canal usar?
+            </h2>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-zinc-200 text-zinc-700 dark:border-zinc-800 dark:text-zinc-300">
+                  <tr>
+                    <th className="py-2 pr-4 font-semibold">Cliente / Fluxo</th>
+                    <th className="py-2 pr-4 font-semibold">Endpoint / Ferramenta</th>
+                    <th className="py-2 font-semibold">Comportamento</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-200/70 text-zinc-600 dark:divide-zinc-800/70 dark:text-zinc-400">
+                  <tr>
+                    <td className="py-2 pr-4 font-medium text-zinc-900 dark:text-zinc-200">
+                      cURL, Python, Node, n8n, scripts
+                    </td>
+                    <td className="py-2 pr-4">
+                      <code>POST /api/pdf</code>
+                    </td>
+                    <td className="py-2">
+                      Retorna o binário <code>application/pdf</code> A4 pronto para salvar.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 pr-4 font-medium text-zinc-900 dark:text-zinc-200">
+                      ChatGPT Custom GPT Actions
+                    </td>
+                    <td className="py-2 pr-4">
+                      <code>POST /api/pop</code> (sem <code>format=pdf</code>)
+                    </td>
+                    <td className="py-2">
+                      Actions não lidam bem com resposta binária: devolva <code>pdfUrl</code> / <code>openUrl</code> ao usuário.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 pr-4 font-medium text-zinc-900 dark:text-zinc-200">
+                      Antigravity, Claude Desktop, Cursor
+                    </td>
+                    <td className="py-2 pr-4">
+                      MCP Server Local (<code>stdio</code>)
+                    </td>
+                    <td className="py-2">
+                      Grava <code>.json</code> e gera PDF vetorial em disco via <code>@react-pdf/renderer</code> (suporta <code>logoBase64</code>).
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
 
           {/* Resumo técnico visível diretamente na página inicial (para humanos e crawlers) */}
           <section className="space-y-4 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/40">
@@ -174,19 +227,19 @@ export function DocPages({ pageId, baseUrl, onNavigate }: DocPagesProps) {
                 </p>
                 <ul className="space-y-1 text-zinc-600 dark:text-zinc-400">
                   <li>
-                    <code>GET /api/health</code> — Status e schema ativo (<code>genpop.document.v1</code>)
+                    <code>GET /api</code> &amp; <code>GET /api/health</code> — Índice, <code>apiVersion</code> e schema ativo
                   </li>
                   <li>
-                    <code>GET /api/templates</code> — Lista 4 modelos ou retorna <code>?id=</code>
+                    <code>GET /api/templates</code> — Lista 4 POPs + 3 Manuais ou retorna <code>?id=</code>
                   </li>
                   <li>
-                    <code>POST /api/pop</code> — Normaliza POP/Manual e gera JSON, Markdown + <code>openUrl</code> / <code>pdfUrl</code> (aceita <code>?format=pdf</code>)
+                    <code>POST /api/pdf</code> — Retorna diretamente o binário <code>application/pdf</code> A4 via HTTP
                   </li>
                   <li>
-                    <code>POST /api/pdf</code> — Retorna o binário <code>application/pdf</code> A4 diretamente via HTTP
+                    <code>POST /api/pop</code> — Normaliza POP/Manual e gera JSON, <code>warnings</code>, Markdown + <code>openUrl</code> / <code>pdfUrl</code>
                   </li>
                   <li>
-                    <code>POST /api/validate</code> — Valida payload e reporta avisos/erros
+                    <code>POST /api/validate</code> — Valida payload (POP ou Manual) e reporta <code>warnings</code> / erros
                   </li>
                 </ul>
               </div>
@@ -347,7 +400,51 @@ print(data["filename"], data["envelope"]["schema"])`,
 
             <div className="space-y-3">
               <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                2. Download direto do arquivo <code>.json</code>
+                2. Gerar PDF A4 binário direto via <code className="text-sky-600 dark:text-sky-400">POST /api/pdf</code>
+              </h2>
+              <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                Para baixar o PDF pronto direto pela API HTTP (sem navegador e sem MCP local), envie o mesmo JSON para <code>/api/pdf?download=true</code>. Modo Manual também aceita <code>intro</code>, <code>audience</code>, <code>requirements</code>, <code>chapters</code> e <code>faq</code>.
+              </p>
+              <CodeBlock
+                title="Gerar PDF A4 via API HTTP"
+                tabs={[
+                  {
+                    id: 'curl',
+                    label: 'cURL',
+                    code: `curl -X POST "${baseUrl}/pdf?download=true" \\
+  -H "Content-Type: application/json" \\
+  -o documento.pdf \\
+  -d '{
+    "documentType": "manual",
+    "layoutId": "manual-editorial",
+    "title": "Manual Rápido de Operação",
+    "intro": "Padroniza o atendimento inicial.",
+    "chapters": [{"title": "Conferência", "content": "Validar os dados de entrada."}]
+  }'`,
+                  },
+                  {
+                    id: 'python',
+                    label: 'Python',
+                    code: `import requests
+
+r = requests.post(
+    "${baseUrl}/pdf?download=true",
+    json={
+        "templateId": "ti-infra",
+        "code": "POP-TI-099",
+        "title": "Backup e Restauração",
+    },
+)
+with open("POP-TI-099.pdf", "wb") as f:
+    f.write(r.content)`,
+                  },
+                ]}
+              />
+            </div>
+
+            <div className="space-y-3">
+              <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                3. Download direto do arquivo <code>.json</code>
               </h2>
               <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
                 Adicione <code>?download=true</code> para receber diretamente o arquivo <code>genpop.document.v1</code> com header <code>Content-Disposition: attachment</code>.
@@ -377,11 +474,31 @@ print(data["filename"], data["envelope"]["schema"])`,
               API HTTP
             </p>
             <h1 className="text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
-              Visão Geral &amp; Erros
+              Visão Geral, Erros &amp; Limites
             </h1>
             <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-              A API do GenPoP opera de forma <strong>stateless</strong> utilizando JSON puro sobre HTTPS, sem armazenamento em nuvem.
+              A API do GenPoP opera de forma <strong>stateless</strong> utilizando JSON puro e PDF binário sobre HTTPS, sem armazenamento em nuvem.
             </p>
+          </div>
+
+          <div className="space-y-3">
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+              Limites, Fontes, Logotipo &amp; Rate Limit
+            </h2>
+            <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/40 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 space-y-2">
+              <p>
+                <strong>Links <code>openUrl</code> / <code>pdfUrl</code>:</strong> usam hash client-side <code>#doc=...</code> com limite de <strong>12.000 caracteres</strong> em base64url. Documentos maiores omitem os links com aviso em <code>warnings[]</code> — nesses casos use <code>POST /api/pdf</code> ou importe o arquivo <code>.json</code>.
+              </p>
+              <p>
+                <strong><code>logoBase64</code> (PNG/JPEG):</strong> preservado no envelope <code>genpop.document.v1</code> e renderizado no Web App e MCP Local (<code>@react-pdf/renderer</code>), mas <strong>ignorado</strong> no PDF leve de <code>POST /api/pdf</code>.
+              </p>
+              <p>
+                <strong>Fontes &amp; caracteres no <code>POST /api/pdf</code>:</strong> utiliza fontes padrão <code>Helvetica</code> e <code>Courier</code> (WinAnsi, PT-BR completo). Emojis e símbolos fora de Win-1252 são convertidos para <code>?</code> no PDF HTTP.
+              </p>
+              <p>
+                <strong>Payload &amp; Rate Limit:</strong> sem rate-limit fixo da aplicação e sem autenticação obrigatória; payloads JSON recomendados até <strong>~1 MB</strong> (sujeito aos limites padrão da borda HTTP).
+              </p>
+            </div>
           </div>
 
           <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/40 space-y-2">
@@ -528,6 +645,7 @@ const data = await res.json();`,
                   code: `{
   "ok": true,
   "service": "genpop-api",
+  "apiVersion": "1.2.0",
   "schema": "genpop.document.v1",
   "stateless": true,
   "docs": "https://docs.pop.eipiai.uk",
@@ -564,7 +682,7 @@ const data = await res.json();`,
               Listar Modelos
             </h1>
             <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-              Lista os 4 modelos institucionais padrão ou retorna o JSON completo e Markdown de um modelo específico quando informado <code>?id=</code>.
+              Lista os modelos institucionais (4 de POP ou 3 de Manual) ou retorna o JSON completo e Markdown de um modelo específico quando informado <code>?id=</code>.
             </p>
           </div>
 
@@ -709,6 +827,7 @@ data = res.json()`,
   "ok": true,
   "filename": "POP-TI-042_v1.0.json",
   "schema": "genpop.document.v1",
+  "warnings": [],
   "openUrl": "https://pop.eipiai.uk/#doc=...",
   "pdfUrl": "https://pop.eipiai.uk/#doc=...&export=pdf",
   "envelope": {
@@ -815,6 +934,7 @@ with open("manual.pdf", "wb") as f:
                   code: `HTTP/1.1 200 OK
 Content-Type: application/pdf
 Content-Disposition: attachment; filename="MANUAL-RAPIDO-DE-OPERACAO_v1.0.pdf"
+X-GenPoP-Warnings: ["Campo desconhecido \\"foo\\" ignorado na normalizacao."]
 
 # Em caso de payload inválido (HTTP 400):
 {
@@ -1098,7 +1218,12 @@ npm run build
               {
                 id: 'ts',
                 label: 'TypeScript',
-                code: `export type LayoutId = 'classic-institutional' | 'modern-cards';
+                code: `export type DocumentType = 'pop' | 'manual';
+export type LayoutId =
+  | 'classic-institutional'
+  | 'modern-cards'
+  | 'manual-editorial'
+  | 'manual-modern';
 export type DocumentStatus = 'Rascunho' | 'Em Revisão' | 'Vigente' | 'Obsoleto';
 export type CalloutType = 'warning' | 'example' | 'tip';
 
@@ -1121,12 +1246,14 @@ export interface ExceptionItem {
 export interface POPDocument {
   id: string;
   updatedAt: string;
+  documentType?: DocumentType;
   layoutId: LayoutId;
   primaryColor: string;
   logoBase64: string | null;
   organizationName: string;
   code: string;
   title: string;
+  subtitle?: string;
   version: string;
   status: DocumentStatus;
   effectiveDate: string;
@@ -1145,6 +1272,22 @@ export interface POPDocument {
               },
             ]}
           />
+
+          <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/40 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400 space-y-2">
+            <p className="font-semibold text-zinc-900 dark:text-zinc-100">
+              Modo Manual (<code>documentType: &quot;manual&quot;</code>) — Mapeamento e Aliases Aceitos
+            </p>
+            <p>
+              Na API, você pode enviar os campos canônicos ou os aliases intuitivos de Manual:
+            </p>
+            <ul className="list-disc pl-5 space-y-1">
+              <li><code>objective</code> ← <code>intro</code> / <code>introduction</code> (<em>Introdução</em>)</li>
+              <li><code>applicability</code> ← <code>audience</code> / <code>targetAudience</code> (<em>Público-alvo</em>)</li>
+              <li><code>prerequisites</code> ← <code>requirements</code> (<em>Antes de Começar</em>)</li>
+              <li><code>steps</code> ← <code>chapters</code> / <code>sections</code> (<em>Capítulos</em>; aceita <code>content</code>/<code>description</code>/<code>body</code> em <code>action</code> e <code>items</code> em <code>substeps</code>)</li>
+              <li><code>exceptions</code> ← <code>faq</code> / <code>troubleshooting</code> (<em>FAQ</em>; aceita <code>question</code>/<code>problem</code>, <code>answer</code>/<code>solution</code>, <code>contact</code>/<code>support</code>)</li>
+            </ul>
+          </div>
 
           <ParamTable title="Campos do POPDocument" params={POP_CREATE_PARAMS} />
         </div>

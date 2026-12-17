@@ -1,27 +1,31 @@
 # GenPoP
 
-> Gerador institucional de POPs e Manuais 100% client-side, com API HTTP stateless e MCP Server local (`stdio`) com exportação vetorial de PDF A4. Zero armazenamento em nuvem.
+> API HTTP stateless sem autenticação: gera JSON (`genpop.document.v1`), Markdown e **PDF A4 binário direto via `POST /api/pdf`**, além de links `openUrl`/`pdfUrl` para navegador/ChatGPT Actions e MCP Server local (`stdio`). Zero armazenamento em nuvem.
 
 - Web App: https://pop.eipiai.uk
 - Privacidade (LGPD): https://pop.eipiai.uk/privacidade
 - Documentação: https://docs.pop.eipiai.uk
 - API Base URL: https://pop.eipiai.uk/api
 - Documentação Completa em Markdown: https://docs.pop.eipiai.uk/llms-full.txt
-- Especificação OpenAPI 3.1: https://docs.pop.eipiai.uk/openapi.json
+- Especificação OpenAPI 3.1 (v1.2.0): https://docs.pop.eipiai.uk/openapi.json (espelho: https://pop.eipiai.uk/api/openapi.json)
 - Manifesto MCP: https://pop.eipiai.uk/.well-known/mcp.json
 - Sitemap: https://docs.pop.eipiai.uk/sitemap.xml
 
-## API HTTP (Stateless)
+## API HTTP (Stateless • CORS *)
 
-- `GET https://pop.eipiai.uk/api/health` — Status do serviço e schema ativo (`genpop.document.v1`)
-- `GET https://pop.eipiai.uk/api/templates` — Lista modelos POP (`?type=pop`, padrão) ou Manuais (`?type=manual` / `?type=all`); aceita `?id=<templateId>` (`blank`, `ti-infra`, `admin-rh`, `operacoes-atendimento`, `manual-blank`, `manual-sistema`, `manual-onboarding`)
-- `POST https://pop.eipiai.uk/api/pop` — Normaliza POP/Manual (`documentType: 'pop' | 'manual'`) e retorna `{ ok, filename, schema, openUrl, pdfUrl, envelope, markdown }`; aceita `?format=pdf` ou `?download=true`
-- `POST https://pop.eipiai.uk/api/pdf` — Gera e retorna diretamente o binário `application/pdf` A4 vetorial (`Helvetica` + `Courier`, aceita `?download=true`)
-- `POST https://pop.eipiai.uk/api/validate` — Valida e normaliza um JSON bruto ou envelope `genpop.document.v1`
+- `GET https://pop.eipiai.uk/api` — Índice JSON da API e links de descoberta
+- `GET https://pop.eipiai.uk/api/health` — Status, `apiVersion` (`1.2.0`) e schema ativo (`genpop.document.v1`)
+- `GET https://pop.eipiai.uk/api/templates` — Lista modelos POP (`?type=pop`), Manuais (`?type=manual`) ou todos (`?type=all`); aceita `?id=<templateId>` (`blank`, `ti-infra`, `admin-rh`, `operacoes-atendimento`, `manual-blank`, `manual-sistema`, `manual-onboarding`)
+- `POST https://pop.eipiai.uk/api/pdf` — **Gera e retorna diretamente o binário `application/pdf` A4** (`Helvetica` + `Courier`, aceita `?download=true`; avisos em `X-GenPoP-Warnings`)
+- `POST https://pop.eipiai.uk/api/pop` — Normaliza POP/Manual e retorna `{ ok, filename, schema, warnings, openUrl, pdfUrl, envelope, markdown }` (aceita `?format=pdf` ou `?download=true`; ideal para ChatGPT Actions usar `pdfUrl`/`openUrl`)
+- `POST https://pop.eipiai.uk/api/validate` — Valida JSON bruto ou envelope `genpop.document.v1` e reporta `errors` / `warnings`
 
-## MCP Server Local (`stdio`, com PDF vetorial)
+## Regras Rápidas (POP & Manual)
 
-Instalação em clientes compatíveis (Antigravity, Claude Desktop, Cursor):
+- Obrigatoriedade mínima: informe ao menos **um** de `templateId`, `title`, `code`, `steps` (ou `chapters`/`sections`).
+- Modo Manual (`documentType: "manual"`): aceita tanto os campos canônicos (`objective`, `applicability`, `prerequisites`, `steps`, `exceptions`) quanto os aliases `intro`/`introduction`, `audience`/`targetAudience`, `requirements`, `chapters`/`sections` e `faq`/`troubleshooting`.
+
+## MCP Server Local (`stdio`, com logoBase64 e @react-pdf/renderer)
 
 ```json
 {

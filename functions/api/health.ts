@@ -1,9 +1,11 @@
-import { jsonResponse } from './_shared';
+import openApiSpec from '../../public/openapi.json';
+import { jsonHeadResponse, jsonResponse } from './_shared';
 
-export async function onRequestGet(): Promise<Response> {
-  return jsonResponse({
+function buildHealthPayload() {
+  return {
     ok: true,
     service: 'genpop-api',
+    apiVersion: openApiSpec.info.version,
     schema: 'genpop.document.v1',
     stateless: true,
     docs: 'https://docs.pop.eipiai.uk',
@@ -18,5 +20,13 @@ export async function onRequestGet(): Promise<Response> {
       'POST /api/validate',
       'GET /api/openapi.json',
     ],
-  });
+  };
+}
+
+export async function onRequestGet(): Promise<Response> {
+  return jsonResponse(buildHealthPayload());
+}
+
+export async function onRequestHead(): Promise<Response> {
+  return jsonHeadResponse();
 }

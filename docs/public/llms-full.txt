@@ -1,129 +1,146 @@
-# GenPoP — Documentação Completa (API & MCP)
+# GenPoP — Documentação Completa (API HTTP & MCP)
+
+> **Resumo imediato:** A API HTTP do GenPoP (`https://pop.eipiai.uk/api`) é stateless, aberta (sem autenticação, CORS `*`) e **gera JSON (`genpop.document.v1`), Markdown e PDF A4 binário direto (`POST /api/pdf` ou `POST /api/pop?format=pdf`)**, além de links `openUrl`/`pdfUrl` para abrir/imprimir no navegador e MCP Server local (`stdio`). Zero armazenamento em nuvem.
 
 - Web App: https://pop.eipiai.uk
 - Privacidade (LGPD): https://pop.eipiai.uk/privacidade
 - Documentação: https://docs.pop.eipiai.uk
 - API Base URL: https://pop.eipiai.uk/api
-- OpenAPI 3.1: https://docs.pop.eipiai.uk/openapi.json
+- OpenAPI 3.1 (v1.2.0): https://docs.pop.eipiai.uk/openapi.json (espelho: https://pop.eipiai.uk/api/openapi.json)
 - Manifesto MCP: https://pop.eipiai.uk/.well-known/mcp.json
 - Schema do documento: `genpop.document.v1`
 
 ---
 
-## 1. Privacidade & Arquitetura
+## 1. Qual Canal Usar? (API HTTP vs ChatGPT Actions vs MCP Local)
 
-- A **API HTTP** (`https://pop.eipiai.uk/api/*`) é **100% stateless**: recebe JSON, valida/normaliza em memória e devolve o envelope `genpop.document.v1` e Markdown sem persistir nenhum dado em banco de dados ou nuvem.
-- Autenticação: endpoints abertos com CORS habilitado (`Access-Control-Allow-Origin: *` e `OPTIONS` preflight).
-- Para gerar **PDF A4 vetorial real** diretamente por agentes no disco local (sem navegador), utilize o **MCP Server Local (`stdio`)**.
+| Canal / Cliente | O que usar | Observação importante |
+| --- | --- | --- |
+| **Agentes com HTTP/cURL/Python, n8n, scripts** | `POST /api/pdf` (PDF binário direto) ou `POST /api/pop` (JSON + Markdown) | `POST /api/pdf` devolve `application/pdf` A4 imediatamente sem precisar de navegador ou MCP. |
+| **ChatGPT Custom GPT Actions** | `POST /api/pop` (sem `format=pdf`), importando `https://pop.eipiai.uk/api/openapi.json` | Custom GPT Actions não manipulam bem resposta binária; devolva `pdfUrl` / `openUrl` ao usuário ou use o `markdown`. |
+| **Agentes Desktop Locais (Antigravity, Claude Desktop, Cursor)** | MCP Server Local (`stdio`, 5 tools) em `e:/GenPoP/mcp/dist/index.mjs` | Grava `.json` e gera PDF A4 vetorial no disco via `@react-pdf/renderer`, inclusive renderizando `logoBase64`. |
+| **Usuário no Navegador** | `https://pop.eipiai.uk` ou links `#doc=...` (`openUrl` / `pdfUrl`) | Edição visual e impressão/PDF 100% client-side com `localStorage`. |
+
+- Autenticação: endpoints abertos com `Access-Control-Allow-Origin: *` e `OPTIONS` preflight.
+- Persistência: zero banco de dados e zero armazenamento em nuvem.
 
 ---
 
 ## 2. Endpoints da API HTTP
 
+### `GET /api`
+Retorna o índice JSON da API com versão (`apiVersion`), links de descoberta e mapa de endpoints.
+
 ### `GET /api/health`
-Retorna disponibilidade do serviço, schema ativo e endpoints suportados.
+Retorna disponibilidade do serviço, `apiVersion` (`1.2.0`), schema ativo e endpoints suportados.
 
 Resposta `200 OK`:
 ```json
 {
   "ok": true,
   "service": "genpop-api",
+  "apiVersion": "1.2.0",
   "schema": "genpop.document.v1",
   "stateless": true,
+  "docs": "https://docs.pop.eipiai.uk",
+  "llmsTxt": "https://docs.pop.eipiai.uk/llms.txt",
+  "openapi": "https://pop.eipiai.uk/api/openapi.json",
+  "mcpDiscovery": "https://pop.eipiai.uk/.well-known/mcp.json",
   "endpoints": [
     "GET /api/health",
     "GET /api/templates",
     "POST /api/pop",
     "POST /api/pdf",
-    "POST /api/validate"
+    "POST /api/validate",
+    "GET /api/openapi.json"
   ]
 }
 ```
 
 ### `GET /api/templates`
-Lista modelos de POP (padrão, `?type=pop`), Manuais (`?type=manual`) ou todos (`?type=all`), ou retorna um modelo específico com `?id=<templateId>`.
-Valores de `id`: `blank`, `ti-infra`, `admin-rh`, `operacoes-atendimento`, `manual-blank`, `manual-sistema`, `manual-onboarding`.
+Lista modelos de POP (`?type=pop`, padrão), Manuais (`?type=manual`) ou todos (`?type=all`), ou retorna um modelo específico completo com `?id=<templateId>`.
+IDs válidos: `blank`, `ti-infra`, `admin-rh`, `operacoes-atendimento`, `manual-blank`, `manual-sistema`, `manual-onboarding`.
 
-Exemplo:
+### `POST /api/pdf`
+Recebe um `CreatePOPInput` ou envelope `genpop.document.v1` e **retorna diretamente o binário `application/pdf` A4 vetorial** (fontes padrão PDF `Helvetica` e `Courier`, suporte completo a acentuação PT-BR, modo `pop` e `manual`).
+- Query opcional: `?download=true` (`Content-Disposition: attachment` em vez de `inline`).
+- Header de avisos: quando houver campos desconhecidos ignorados ou valores normalizados, retorna `X-GenPoP-Warnings` (JSON array codificado em ASCII).
+
+Exemplo direto de PDF em Manuais usando aliases:
 ```bash
-curl "https://pop.eipiai.uk/api/templates?id=ti-infra"
+curl -X POST "https://pop.eipiai.uk/api/pdf?download=true" \
+  -H "Content-Type: application/json" \
+  -o manual-cafe.pdf \
+  -d '{
+    "documentType": "manual",
+    "layoutId": "manual-editorial",
+    "primaryColor": "#3E2723",
+    "title": "Manual Rápido de Café Passado",
+    "subtitle": "Guia prático de preparo sem complicação",
+    "intro": "Padroniza o preparo diário na proporção 1:10.",
+    "audience": "Qualquer pessoa da equipe.",
+    "requirements": ["Água filtrada", "Filtro de papel"],
+    "chapters": [
+      {
+        "title": "Aquecer a água",
+        "content": "Ferva a água e aguarde 30 segundos (92 a 96 °C).",
+        "items": ["Escaldar o filtro antes de colocar o pó"]
+      }
+    ],
+    "faq": [
+      {
+        "question": "Café ficou amargo",
+        "answer": "Use água mais quente apenas no escalde e reduza o tempo de contato.",
+        "contact": "Copa / Manutenção"
+      }
+    ]
+  }'
 ```
 
 ### `POST /api/pop`
 Cria e normaliza um POP ou Manual completo/parcial no formato oficial `genpop.document.v1`.
-Queries opcionais: `?format=pdf` (retorna binário `application/pdf`) e `?download=true` (retorna anexo com `Content-Disposition: attachment`). Retorna também `openUrl` e `pdfUrl` (`https://pop.eipiai.uk/#doc=...`) quando o payload cabe em URL.
-
-### `POST /api/pdf`
-Recebe o mesmo JSON de entrada de `/api/pop` (ou envelope `genpop.document.v1`) e retorna diretamente o binário `application/pdf` A4 vetorial (fontes padrão PDF `Helvetica` e `Courier`, acentuação PT-BR completa, zero armazenamento em nuvem). Aceita `?download=true`.
-
-Exemplo:
-```bash
-curl -X POST "https://pop.eipiai.uk/api/pop" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "code": "POP-TI-042",
-    "title": "Rotação Trimestral de Chaves e Credenciais de Serviço",
-    "department": "Infraestrutura & Segurança",
-    "layoutId": "classic-institutional",
-    "primaryColor": "#1E3A8A",
-    "version": "1.0",
-    "status": "Vigente",
-    "author": "André Souza",
-    "approver": "Comitê de Segurança",
-    "prerequisites": ["Acesso autenticado ao cofre de segredos"],
-    "steps": [
-      {
-        "title": "Inventariar chaves elegíveis",
-        "role": "Analista SecOps",
-        "action": "Listar credenciais com idade superior a 90 dias.",
-        "substeps": ["Identificar serviços consumidores"],
-        "callouts": [
-          { "type": "warning", "content": "Nunca revogar a chave anterior antes da validação." }
-        ]
-      }
-    ],
-    "exceptions": [
-      {
-        "scenario": "Serviço falha após rotação",
-        "action": "Reativar chave anterior em contingência.",
-        "escalation": "Plantão N3"
-      }
-    ],
-    "completionCriteria": "Chave antiga revogada e serviços operando com status 200."
-  }'
-```
-
-Resposta `200 OK`:
-```json
-{
-  "ok": true,
-  "filename": "POP-TI-042_v1.0.json",
-  "schema": "genpop.document.v1",
-  "envelope": {
-    "schema": "genpop.document.v1",
-    "exportedAt": "2026-12-16T15:30:00.000Z",
-    "document": { "...": "POPDocument normalizado" }
-  },
-  "markdown": "# POP-TI-042 — Rotação Trimestral..."
-}
-```
+- **Obrigatoriedade mínima:** informe ao menos **um** entre `templateId`, `title`, `code`, `steps` (ou `chapters`/`sections`).
+- **Matriz `format` × `download`:**
+  - Padrão (`format=json`, `download=false`): retorna JSON `{ ok, filename, schema, warnings, openUrl, pdfUrl, envelope, markdown }`.
+  - `format=json&download=true`: retorna apenas `envelope` com `Content-Disposition: attachment` e `X-GenPoP-Warnings` (se houver avisos).
+  - `format=pdf&download=false`: retorna binário `application/pdf` (`inline`).
+  - `format=pdf&download=true`: retorna binário `application/pdf` (`attachment`).
 
 ### `POST /api/validate`
-Valida um objeto `POPDocument` ou envelope `genpop.document.v1`, retornando `valid`, `warnings`, `envelope` normalizado e `markdown` (ou `400 Bad Request` com `errors`).
+Valida um objeto `POPDocument`, `CreatePOPInput` ou envelope `genpop.document.v1`, retornando `valid`, `warnings` (inclusive para chaves desconhecidas ignoradas), `envelope` normalizado e `markdown` — ou `400 Bad Request` com `errors`.
 
 ---
 
-## 3. MCP Server Local (`stdio`)
+## 3. Limites, Fontes, Logotipo & Rate Limit
 
-Para rodar localmente com Antigravity, Claude Desktop ou Cursor:
+- **Links `openUrl` e `pdfUrl`:** utilizam hash client-side (`#doc=...`) com teto de **12.000 caracteres** em base64url. Acima desse tamanho, `openUrl` e `pdfUrl` são omitidos (com aviso em `warnings[]`); use `POST /api/pdf` ou baixe o `.json` para importar no app.
+- **`logoBase64` (Data URL PNG/JPEG):** é armazenado no envelope e renderizado no **Web App** e no **MCP Local** (`@react-pdf/renderer`), mas é **ignorado no binário leve de `POST /api/pdf`**.
+- **Fontes & Caracteres no `POST /api/pdf`:** o gerador leve HTTP usa fontes padrão PDF `Helvetica` e `Courier` com codificação WinAnsi (`PT-BR` completo). Emojis e símbolos fora de Win-1252 viram `?` no `/api/pdf` (no Web App / Browser Print saem normalmente).
+- **Tamanho de Payload & Rate Limit:** não há rate-limit artificial nem autenticação na aplicação; requisições sujeitas apenas aos limites padrão da borda HTTP (recomenda-se payload JSON até `~1 MB`).
 
-```bash
-cd e:\GenPoP\mcp
-npm install
-npm run build
-```
+---
 
-Configuração (`mcp_config.json`):
+## 4. Schema `POPDocument` & Aliases de Manual (`genpop.document.v1`)
+
+Campos canônicos do documento:
+- `documentType`: `'pop' | 'manual'` (padrão `'pop'`)
+- `layoutId`: `'classic-institutional' | 'modern-cards' | 'manual-editorial' | 'manual-modern'`
+- `primaryColor`: string hex `#RRGGBB` (padrão `'#1E3A8A'`)
+- `logoBase64`: `string | null` (Data URL PNG/JPEG; omitido no `/api/pdf`)
+- `organizationName`, `code` (padrão `'POP-001'`; vazio por padrão no Manual), `title`, `subtitle` (opcional), `version` (padrão `'1.0'`), `status` (`'Rascunho' | 'Em Revisão' | 'Vigente' | 'Obsoleto'`), `effectiveDate`, `reviewDate`, `department`, `author`, `approver`, `classification`
+- `objective`, `applicability`, `prerequisites` (`string[]`), `steps` (`StepBlock[]`), `exceptions` (`ExceptionItem[]`), `completionCriteria`
+
+Aliases aceitos no modo Manual (convertidos automaticamente quando o campo canônico não for informado):
+- `intro` / `introduction` → `objective` (*Introdução*)
+- `audience` / `targetAudience` → `applicability` (*Público-alvo*)
+- `requirements` → `prerequisites` (*Antes de Começar*)
+- `chapters` / `sections` → `steps` (*Capítulos*; também aceita `content`/`description`/`body` para `action` e `items` para `substeps`)
+- `faq` / `troubleshooting` → `exceptions` (*FAQ*; também aceita `question`/`problem` → `scenario`, `answer`/`solution` → `action`, `contact`/`support` → `escalation`)
+
+---
+
+## 5. MCP Server Local (`stdio`)
+
 ```json
 {
   "mcpServers": {
@@ -135,36 +152,9 @@ Configuração (`mcp_config.json`):
 }
 ```
 
-### Tools disponíveis
+Tools disponíveis:
 1. `genpop_list_templates` — `{ templateId?: 'blank' | 'ti-infra' | 'admin-rh' | 'operacoes-atendimento' }`
 2. `genpop_create_pop` — Campos do `POPDocument` + `templateId?` + `outputJsonPath?`
 3. `genpop_validate_pop` — `{ inputJsonPath?, jsonText?, document? }`
 4. `genpop_render_markdown` — `{ inputJsonPath?, jsonText?, document? }`
-5. `genpop_export_pdf` — `{ inputJsonPath?, jsonText?, document?, outputPdfPath? }` (gera PDF A4 vetorial real em disco via `@react-pdf/renderer`, sem navegador)
-
----
-
-## 4. Schema `POPDocument`
-
-- `documentType`: `'pop' | 'manual'` (padrão `'pop'`; `'manual'` ativa o modo editorial para Manuais e Guias)
-- `layoutId`: `'classic-institutional' | 'modern-cards' | 'manual-editorial' | 'manual-modern'` (padrão `'classic-institutional'` para POP; `'manual-editorial'` para Manual)
-- `primaryColor`: string hex `#RRGGBB` (padrão `'#1E3A8A'`)
-- `logoBase64`: `string | null` (Data URL PNG/JPEG)
-- `organizationName`: string (omitido no PDF quando vazio)
-- `code`: string (padrão `'POP-001'`; opcional no modo Manual)
-- `title`: string
-- `subtitle`: string (opcional; subtítulo curto exibido no cabeçalho editorial do Manual)
-- `version`: string (padrão `'1.0'`)
-- `status`: `'Rascunho' | 'Em Revisão' | 'Vigente' | 'Obsoleto'`
-- `effectiveDate`: string `YYYY-MM-DD` (opcional)
-- `reviewDate`: string `YYYY-MM-DD` (opcional)
-- `department`: string
-- `author`: string
-- `approver`: string
-- `classification`: string (padrão `'Uso Interno'`)
-- `objective`: string (opcional)
-- `applicability`: string (opcional)
-- `prerequisites`: `string[]`
-- `steps`: `Array<{ id?: string, title: string, role?: string, action: string, substeps?: string[], callouts?: Array<{ id?: string, type: 'warning' | 'example' | 'tip', content: string }> }>`
-- `exceptions`: `Array<{ id?: string, scenario: string, action: string, escalation: string }>`
-- `completionCriteria`: string
+5. `genpop_export_pdf` — `{ inputJsonPath?, jsonText?, document?, outputPdfPath? }`

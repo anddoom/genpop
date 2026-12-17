@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "GenPoP API",
-    "version": "1.1.0",
-    "description": "API HTTP stateless aberta (CORS *, sem autenticação e sem persistência em nuvem) para criar, validar, normalizar e renderizar em PDF A4 documentos POP (Procedimentos Operacionais Padrão) e Manuais no formato oficial genpop.document.v1."
+    "version": "1.2.0",
+    "description": "API HTTP stateless sem autenticação (CORS *, zero persistência em nuvem): gera JSON (genpop.document.v1), Markdown e PDF A4 binário direto via POST /api/pdf (ou POST /api/pop?format=pdf), além de links openUrl/pdfUrl para navegador e ChatGPT Actions.\n\nRegras & Capacidades:\n- Regra mínima de criação: informe ao menos um de templateId, title, code, steps (ou chapters/sections).\n- Modo Manual (aliases aceitos): além dos campos canônicos (objective, applicability, prerequisites, steps, exceptions), o normalizador aceita intro/introduction, audience/targetAudience, requirements, chapters/sections e faq/troubleshooting.\n- Avisos de normalização: POST /api/pop retorna warnings[] no JSON; POST /api/pdf e ?download=true enviam o cabeçalho ASCII-safe X-GenPoP-Warnings quando houver avisos.\n- ChatGPT Custom GPT Actions: Actions não manipulam bem resposta binária; chame POST /api/pop (sem format=pdf) e devolva pdfUrl/openUrl ao usuário.\n- Limites: openUrl/pdfUrl são omitidos se o hash #doc= exceder 12.000 caracteres; POST /api/pdf usa Helvetica/Courier (WinAnsi, sem emoji e sem embutir logoBase64 — o logotipo aparece no Web App e MCP local); payload recomendado até ~1 MB; sem rate-limit artificial da aplicação."
   },
   "servers": [
     {
@@ -25,6 +25,7 @@
                 "example": {
                   "ok": true,
                   "service": "genpop-api",
+                  "apiVersion": "1.2.0",
                   "schema": "genpop.document.v1",
                   "stateless": true,
                   "docs": "https://docs.pop.eipiai.uk",
@@ -281,6 +282,7 @@
                   "ok": true,
                   "filename": "POP-TI-042_v1.0.json",
                   "schema": "genpop.document.v1",
+                  "warnings": [],
                   "openUrl": "https://pop.eipiai.uk/#doc=...",
                   "pdfUrl": "https://pop.eipiai.uk/#doc=...&export=pdf",
                   "envelope": {
@@ -318,6 +320,12 @@
               },
               "application/pdf": {
                 "schema": { "type": "string", "format": "binary" }
+              }
+            },
+            "headers": {
+              "X-GenPoP-Warnings": {
+                "description": "JSON array codificado em ASCII enviado apenas quando há avisos de normalização ou campos desconhecidos ignorados.",
+                "schema": { "type": "string" }
               }
             }
           },
@@ -399,6 +407,12 @@
         "responses": {
           "200": {
             "description": "Documento PDF A4 gerado",
+            "headers": {
+              "X-GenPoP-Warnings": {
+                "description": "JSON array codificado em ASCII enviado apenas quando há avisos de normalização ou campos desconhecidos ignorados.",
+                "schema": { "type": "string" }
+              }
+            },
             "content": {
               "application/pdf": {
                 "schema": { "type": "string", "format": "binary" }
@@ -618,6 +632,7 @@
       },
       "CreatePOPInput": {
         "type": "object",
+        "description": "Payload de criação/normalização (POP ou Manual). Informe ao menos um de: templateId, title, code, steps (ou chapters/sections).",
         "properties": {
           "templateId": {
             "type": "string",
@@ -679,7 +694,48 @@
             "type": "array",
             "items": { "$ref": "#/components/schemas/ExceptionItem" }
           },
-          "completionCriteria": { "type": "string" }
+          "completionCriteria": { "type": "string" },
+          "intro": {
+            "type": "string",
+            "description": "Alias de Manual para objective (Introdução)."
+          },
+          "introduction": {
+            "type": "string",
+            "description": "Alias de Manual para objective."
+          },
+          "audience": {
+            "type": "string",
+            "description": "Alias de Manual para applicability (Público-alvo)."
+          },
+          "targetAudience": {
+            "type": "string",
+            "description": "Alias de Manual para applicability."
+          },
+          "requirements": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Alias de Manual para prerequisites (Antes de Começar)."
+          },
+          "chapters": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/StepBlock" },
+            "description": "Alias de Manual para steps (Capítulos/Seções; aceita content/description/body em action e items em substeps)."
+          },
+          "sections": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/StepBlock" },
+            "description": "Alias de Manual para steps."
+          },
+          "faq": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ExceptionItem" },
+            "description": "Alias de Manual para exceptions (FAQ; aceita question/problem, answer/solution, contact/support)."
+          },
+          "troubleshooting": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ExceptionItem" },
+            "description": "Alias de Manual para exceptions."
+          }
         }
       },
       "POPExportEnvelope": {
@@ -693,11 +749,16 @@
       },
       "CreatePOPResponse": {
         "type": "object",
-        "required": ["ok", "filename", "schema", "envelope", "markdown"],
+        "required": ["ok", "filename", "schema", "warnings", "envelope", "markdown"],
         "properties": {
           "ok": { "type": "boolean" },
           "filename": { "type": "string" },
           "schema": { "type": "string" },
+          "warnings": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Avisos de campos desconhecidos ignorados, normalizações ou omissão de openUrl/pdfUrl acima de 12.000 chars."
+          },
           "openUrl": {
             "type": "string",
             "description": "URL direta client-side (#doc=...) para abrir no editor web sem armazenamento em nuvem."
@@ -712,10 +773,11 @@
       },
       "HealthResponse": {
         "type": "object",
-        "required": ["ok", "service", "schema", "stateless", "endpoints"],
+        "required": ["ok", "service", "apiVersion", "schema", "stateless", "endpoints"],
         "properties": {
           "ok": { "type": "boolean" },
           "service": { "type": "string" },
+          "apiVersion": { "type": "string" },
           "schema": { "type": "string" },
           "stateless": { "type": "boolean" },
           "docs": { "type": "string", "format": "uri" },

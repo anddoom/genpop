@@ -1,6 +1,10 @@
-import openApiSpec from '../../docs/public/openapi.json';
-import { jsonResponse } from './_shared';
+import openApiSpec from '../../public/openapi.json';
+import { jsonHeadResponse, jsonResponse } from './_shared';
 
 export async function onRequestGet(): Promise<Response> {
   return jsonResponse(openApiSpec);
+}
+
+export async function onRequestHead(): Promise<Response> {
+  return jsonHeadResponse();
 }

@@ -46,7 +46,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     title: 'API HTTP',
     items: [
-      { id: 'api-overview', label: 'Visão Geral & Erros' },
+      { id: 'api-overview', label: 'Visão Geral & Limites' },
       { id: 'endpoint-health', label: 'Status da API', method: 'GET' },
       { id: 'endpoint-templates', label: 'Listar Modelos', method: 'GET' },
       { id: 'endpoint-pop', label: 'Criar / Normalizar POP', method: 'POST' },
@@ -72,7 +72,7 @@ export const POP_CREATE_PARAMS: ParamSpec[] = [
     name: 'templateId',
     type: "'blank' | 'ti-infra' | 'admin-rh' | 'operacoes-atendimento' | 'manual-blank' | 'manual-sistema' | 'manual-onboarding'",
     description:
-      'Modelo inicial opcional (POP ou Manual) usado como base antes de aplicar os campos enviados.',
+      'Modelo inicial opcional (POP ou Manual). Para criar/gerar PDF, informe ao menos um entre templateId, title, code, steps (ou chapters/sections).',
   },
   {
     name: 'documentType',
@@ -84,14 +84,14 @@ export const POP_CREATE_PARAMS: ParamSpec[] = [
   {
     name: 'code',
     type: 'string',
-    defaultValue: '"POP-001"',
+    defaultValue: '"POP-001" (POP) / "" (Manual)',
     description: 'Código identificador do documento (ex: POP-TI-001; opcional no modo Manual).',
   },
   {
     name: 'title',
     type: 'string',
-    required: true,
-    description: 'Título institucional do Procedimento Operacional Padrão ou Manual.',
+    description:
+      'Título do POP ou Manual. Opcional se templateId, code ou steps/chapters já estiverem presentes.',
   },
   {
     name: 'subtitle',
@@ -101,14 +101,21 @@ export const POP_CREATE_PARAMS: ParamSpec[] = [
   {
     name: 'layoutId',
     type: "'classic-institutional' | 'modern-cards' | 'manual-editorial' | 'manual-modern'",
-    defaultValue: '"classic-institutional"',
-    description: 'Template visual aplicado na geração do PDF A4.',
+    defaultValue: '"classic-institutional" | "manual-editorial"',
+    description: 'Template visual aplicado na renderização do documento e PDF A4.',
   },
   {
     name: 'primaryColor',
     type: 'string (hex)',
     defaultValue: '"#1E3A8A"',
     description: 'Cor institucional em formato hexadecimal (#RRGGBB).',
+  },
+  {
+    name: 'logoBase64',
+    type: 'string | null',
+    defaultValue: 'null',
+    description:
+      'Data URL PNG/JPEG exibido no Web App e MCP Local (@react-pdf/renderer); ignorado no PDF binário leve de POST /api/pdf.',
   },
   {
     name: 'version',
@@ -135,12 +142,12 @@ export const POP_CREATE_PARAMS: ParamSpec[] = [
   {
     name: 'author',
     type: 'string',
-    description: 'Responsável pela elaboração do procedimento.',
+    description: 'Responsável pela elaboração do documento.',
   },
   {
     name: 'approver',
     type: 'string',
-    description: 'Responsável pela aprovação formal.',
+    description: 'Responsável pela aprovação formal (usado em POPs).',
   },
   {
     name: 'effectiveDate',
@@ -159,39 +166,39 @@ export const POP_CREATE_PARAMS: ParamSpec[] = [
     description: 'Classificação da informação (ex: Uso Interno, Restrito, Confidencial).',
   },
   {
-    name: 'objective',
+    name: 'objective (aliases: intro, introduction)',
     type: 'string',
-    description: 'Objetivo opcional do procedimento e resultado esperado.',
+    description: 'Objetivo do POP ou Introdução/Visão Geral no modo Manual.',
   },
   {
-    name: 'applicability',
+    name: 'applicability (aliases: audience, targetAudience)',
     type: 'string',
-    description: 'Escopo opcional: quando utilizar e quem deve executar.',
+    description: 'Aplicabilidade do POP ou Público-alvo no modo Manual.',
   },
   {
-    name: 'prerequisites',
+    name: 'prerequisites (alias: requirements)',
     type: 'string[]',
     defaultValue: '[]',
-    description: 'Lista dinâmica de acessos, insumos ou condições iniciais.',
+    description: 'Pré-requisitos do POP ou seção "Antes de Começar" no modo Manual.',
   },
   {
-    name: 'steps',
+    name: 'steps (aliases: chapters, sections)',
     type: 'StepBlock[]',
     defaultValue: '[]',
     description:
-      'Etapas sequenciais contendo title, role (opcional), action, substeps[] e callouts[].',
+      'Etapas (POP) ou Capítulos (Manual): aceita title, role?, action (ou content/description/body), substeps[] (ou items[]) e callouts[].',
   },
   {
-    name: 'exceptions',
+    name: 'exceptions (aliases: faq, troubleshooting)',
     type: 'ExceptionItem[]',
     defaultValue: '[]',
     description:
-      'Tabela de contingência contendo scenario, action e escalation.',
+      'Contingências (POP) ou FAQ (Manual): aceita scenario/question/problem, action/answer/solution e escalation/contact/support.',
   },
   {
     name: 'completionCriteria',
     type: 'string',
-    description: 'Critério de conclusão e local de registro de evidências.',
+    description: 'Critério de conclusão (POP) ou Considerações Finais & Suporte (Manual).',
   },
 ];
 
@@ -248,4 +255,3 @@ export const SAMPLE_CREATE_BODY = {
   completionCriteria:
     'Chave antiga revogada, serviços operando com status 200 e evidência anexada ao ticket.',
 };
-

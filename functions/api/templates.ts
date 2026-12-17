@@ -1,7 +1,7 @@
 import { MANUAL_TEMPLATES, POP_TEMPLATES } from '../../src/data/templates';
 import { buildSafeJsonFilename } from '../../src/utils/jsonFile';
 import { popToMarkdown } from '../../src/utils/markdown';
-import { errorResponse, jsonResponse, type PagesContext } from './_shared';
+import { errorResponse, jsonHeadResponse, jsonResponse, type PagesContext } from './_shared';
 
 export async function onRequestGet(context: PagesContext): Promise<Response> {
   const url = new URL(context.request.url);
@@ -70,4 +70,8 @@ export async function onRequestGet(context: PagesContext): Promise<Response> {
       badge: t.badge,
     })),
   });
+}
+
+export async function onRequestHead(): Promise<Response> {
+  return jsonHeadResponse();
 }
