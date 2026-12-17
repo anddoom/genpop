@@ -3,6 +3,7 @@
 > API HTTP stateless sem autenticação: gera JSON (`genpop.document.v1`), Markdown e **PDF A4 binário direto via `POST /api/pdf`**, além de links `openUrl`/`pdfUrl` para navegador/ChatGPT Actions e MCP Server local (`stdio`). Zero armazenamento em nuvem.
 
 - Web App: https://pop.eipiai.uk
+- Repositório GitHub (Web, API & MCP): https://github.com/anddoom/genpop
 - Privacidade (LGPD): https://pop.eipiai.uk/privacidade
 - Documentação: https://docs.pop.eipiai.uk
 - API Base URL: https://pop.eipiai.uk/api
@@ -28,12 +29,20 @@
 
 ## MCP Server Local (`stdio`, com logoBase64 e @react-pdf/renderer)
 
+Código disponível em `https://github.com/anddoom/genpop/tree/main/mcp`:
+
+```bash
+git clone https://github.com/anddoom/genpop.git
+cd genpop && npm install
+cd mcp && npm install && npm run build
+```
+
 ```json
 {
   "mcpServers": {
     "genpop": {
       "command": "node",
-      "args": ["e:/GenPoP/mcp/dist/index.mjs"]
+      "args": ["/caminho/para/genpop/mcp/dist/index.mjs"]
     }
   }
 }

@@ -3,8 +3,8 @@ import { dirname, resolve } from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { POP_TEMPLATES } from '../../src/data/templates.ts';
-import type { POPDocument, TemplateId } from '../../src/types/pop.ts';
+import { MANUAL_TEMPLATES, POP_TEMPLATES } from '../../src/data/templates.ts';
+import type { POPDocument } from '../../src/types/pop.ts';
 import { buildSafeFilename } from '../../src/utils/jsonFile.ts';
 import { popToMarkdown } from '../../src/utils/markdown.ts';
 import {
@@ -22,30 +22,54 @@ const calloutSchema = z.object({
 
 const stepSchema = z.object({
   id: z.string().optional(),
-  title: z.string(),
+  title: z.string().optional(),
   role: z.string().optional(),
-  action: z.string(),
+  action: z.string().optional(),
+  content: z.string().optional(),
+  description: z.string().optional(),
+  body: z.string().optional(),
   substeps: z.array(z.string()).optional(),
+  items: z.array(z.string()).optional(),
   callouts: z.array(calloutSchema).optional(),
 });
 
 const exceptionSchema = z.object({
   id: z.string().optional(),
-  scenario: z.string(),
-  action: z.string(),
-  escalation: z.string(),
+  scenario: z.string().optional(),
+  question: z.string().optional(),
+  problem: z.string().optional(),
+  q: z.string().optional(),
+  action: z.string().optional(),
+  answer: z.string().optional(),
+  solution: z.string().optional(),
+  a: z.string().optional(),
+  escalation: z.string().optional(),
+  contact: z.string().optional(),
+  support: z.string().optional(),
 });
 
+const ALL_TEMPLATE_IDS = [
+  'blank',
+  'ti-infra',
+  'admin-rh',
+  'operacoes-atendimento',
+  'manual-blank',
+  'manual-sistema',
+  'manual-onboarding',
+] as const;
+
 const createPopArgsSchema = z.object({
-  templateId: z
-    .enum(['blank', 'ti-infra', 'admin-rh', 'operacoes-atendimento'])
+  templateId: z.enum(ALL_TEMPLATE_IDS).optional(),
+  documentType: z.enum(['pop', 'manual']).optional(),
+  layoutId: z
+    .enum(['classic-institutional', 'modern-cards', 'manual-editorial', 'manual-modern'])
     .optional(),
-  layoutId: z.enum(['classic-institutional', 'modern-cards']).optional(),
   primaryColor: z.string().optional(),
   logoBase64: z.string().nullable().optional(),
   organizationName: z.string().optional(),
   code: z.string().optional(),
   title: z.string().optional(),
+  subtitle: z.string().optional(),
   version: z.string().optional(),
   status: z.enum(['Rascunho', 'Em Revisão', 'Vigente', 'Obsoleto']).optional(),
   effectiveDate: z.string().optional(),
@@ -60,6 +84,16 @@ const createPopArgsSchema = z.object({
   steps: z.array(stepSchema).optional(),
   exceptions: z.array(exceptionSchema).optional(),
   completionCriteria: z.string().optional(),
+  // Aliases aceitos no modo Manual
+  intro: z.string().optional(),
+  introduction: z.string().optional(),
+  audience: z.string().optional(),
+  targetAudience: z.string().optional(),
+  requirements: z.array(z.string()).optional(),
+  chapters: z.array(stepSchema).optional(),
+  sections: z.array(stepSchema).optional(),
+  faq: z.array(exceptionSchema).optional(),
+  troubleshooting: z.array(exceptionSchema).optional(),
   outputJsonPath: z
     .string()
     .optional()
@@ -116,24 +150,33 @@ async function resolvePOPDocument(args: {
 
 const server = new McpServer({
   name: 'genpop-mcp',
-  version: '1.0.0',
+  version: '1.2.0',
 });
 
 server.registerTool(
   'genpop_list_templates',
   {
     description:
-      'Lista os modelos padrão do GenPoP ou retorna o documento completo de um modelo específico (blank, ti-infra, admin-rh, operacoes-atendimento).',
+      'Lista os modelos de POP (4) e Manual (3) do GenPoP ou retorna o documento completo de um modelo específico (templateId).',
     inputSchema: {
+      type: z
+        .enum(['pop', 'manual', 'all'])
+        .optional()
+        .describe('Filtra a listagem por tipo quando templateId não é informado (padrão: all).'),
       templateId: z
-        .enum(['blank', 'ti-infra', 'admin-rh', 'operacoes-atendimento'])
+        .enum(ALL_TEMPLATE_IDS)
         .optional()
         .describe('ID opcional do modelo para retornar o JSON completo.'),
     },
   },
-  async ({ templateId }) => {
+  async ({ type, templateId }) => {
+    const allTemplates = [
+      ...POP_TEMPLATES.map((t) => ({ ...t, documentType: 'pop' as const })),
+      ...MANUAL_TEMPLATES.map((t) => ({ ...t, documentType: 'manual' as const })),
+    ];
+
     if (templateId) {
-      const match = POP_TEMPLATES.find((t) => t.id === (templateId as TemplateId));
+      const match = allTemplates.find((t) => t.id === templateId);
       if (!match) {
         return {
           isError: true,
@@ -144,6 +187,7 @@ server.registerTool(
       const payload = {
         template: {
           id: match.id,
+          documentType: match.documentType,
           name: match.name,
           subtitle: match.subtitle,
           badge: match.badge,
@@ -159,8 +203,16 @@ server.registerTool(
       };
     }
 
-    const list = POP_TEMPLATES.map((t) => ({
+    const filtered =
+      type === 'pop'
+        ? allTemplates.filter((t) => t.documentType === 'pop')
+        : type === 'manual'
+          ? allTemplates.filter((t) => t.documentType === 'manual')
+          : allTemplates;
+
+    const list = filtered.map((t) => ({
       id: t.id,
+      documentType: t.documentType,
       name: t.name,
       subtitle: t.subtitle,
       badge: t.badge,
@@ -175,12 +227,14 @@ server.registerTool(
   'genpop_create_pop',
   {
     description:
-      'Cria um POP estruturado no formato oficial genpop.document.v1 (compatível com "Abrir Arquivo" no GenPoP Web) e opcionalmente grava o arquivo .json no disco.',
+      'Cria um POP ou Manual estruturado no formato oficial genpop.document.v1 (compatível com "Abrir Arquivo" no GenPoP Web) e opcionalmente grava o .json no disco.',
     inputSchema: createPopArgsSchema.shape,
   },
   async (args) => {
     const { outputJsonPath, ...popFields } = args;
-    const { envelope, filename } = createPOPFromInput(popFields as CreatePOPInput);
+    const { envelope, filename, warnings } = createPOPFromInput(
+      popFields as CreatePOPInput
+    );
     const jsonString = JSON.stringify(envelope, null, 2);
 
     let savedPath: string | null = null;
@@ -199,6 +253,7 @@ server.registerTool(
             {
               ok: true,
               filename,
+              warnings,
               ...(savedPath ? { savedPath } : {}),
               envelope,
             },
@@ -215,7 +270,7 @@ server.registerTool(
   'genpop_validate_pop',
   {
     description:
-      'Valida e normaliza um JSON de POP (arquivo em disco, texto JSON ou objeto), retornando erros ou o envelope genpop.document.v1 normalizado.',
+      'Valida e normaliza um JSON de POP ou Manual (arquivo em disco, texto JSON ou objeto), retornando erros, warnings e o envelope genpop.document.v1.',
     inputSchema: {
       inputJsonPath: z.string().optional(),
       jsonText: z.string().optional(),
@@ -263,7 +318,7 @@ server.registerTool(
   'genpop_render_markdown',
   {
     description:
-      'Converte um POP do GenPoP (via arquivo .json, texto JSON ou objeto) para Markdown estruturado e auditável.',
+      'Converte um POP ou Manual do GenPoP (via arquivo .json, texto JSON ou objeto) para Markdown estruturado e auditável.',
     inputSchema: {
       inputJsonPath: z.string().optional(),
       jsonText: z.string().optional(),
@@ -289,7 +344,7 @@ server.registerTool(
   'genpop_export_pdf',
   {
     description:
-      'Gera um arquivo PDF A4 vetorial real do POP (mesmo layout Classic ou Modern Cards do GenPoP Web, com cabeçalho repetido e Página X de Y) e salva em disco.',
+      'Gera um arquivo PDF A4 vetorial real de POP ou Manual (suporta Classic, Modern Cards, Manual Editorial e Manual Moderno, incluindo logoBase64) e salva em disco.',
     inputSchema: {
       inputJsonPath: z.string().optional(),
       jsonText: z.string().optional(),

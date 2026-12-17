@@ -1113,24 +1113,36 @@ X-GenPoP-Warnings: ["Campo desconhecido \\"foo\\" ignorado na normalizacao."]
               Instalação &amp; Clientes
             </h1>
             <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-              O pacote <code>mcp/</code> executa localmente via transporte <code>stdio</code> sem enviar nenhum dado para fora da sua máquina, reutilizando o motor vetorial <code>@react-pdf/renderer</code> para gerar PDFs A4 idênticos aos do GenPoP Web.
+              O código do servidor MCP fica disponível no repositório público{' '}
+              <a
+                href="https://github.com/anddoom/genpop/tree/main/mcp"
+                target="_blank"
+                rel="noreferrer"
+                className="underline decoration-zinc-400 underline-offset-4 hover:text-zinc-900 dark:hover:text-white"
+              >
+                github.com/anddoom/genpop (pasta <code>mcp/</code>)
+              </a>{' '}
+              e executa localmente via <code>stdio</code> sem enviar dados para fora da sua máquina, reutilizando o motor <code>@react-pdf/renderer</code> para gerar PDFs A4 idênticos aos do GenPoP Web (inclusive com <code>logoBase64</code>).
             </p>
           </div>
 
           <div className="space-y-4">
             <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-              1. Compilar o servidor MCP localmente
+              1. Clonar do GitHub e compilar localmente
             </h2>
             <CodeBlock
-              title="Terminal"
+              title="Terminal (Bash / PowerShell)"
               tabs={[
                 {
                   id: 'bash',
-                  label: 'PowerShell / Bash',
-                  code: `cd e:\\GenPoP\\mcp
+                  label: 'Shell',
+                  code: `git clone https://github.com/anddoom/genpop.git
+cd genpop
+npm install
+cd mcp
 npm install
 npm run build
-# Gera: e:\\GenPoP\\mcp\\dist\\index.mjs`,
+# Gera: <caminho-do-genpop>/mcp/dist/index.mjs`,
                 },
               ]}
             />
@@ -1141,7 +1153,7 @@ npm run build
               2. Registrar no Antigravity, Claude Desktop ou Cursor
             </h2>
             <CodeBlock
-              title="mcp_config.json"
+              title="mcp_config.json (substitua pelo caminho do clone)"
               tabs={[
                 {
                   id: 'json',
@@ -1150,7 +1162,7 @@ npm run build
   "mcpServers": {
     "genpop": {
       "command": "node",
-      "args": ["e:/GenPoP/mcp/dist/index.mjs"]
+      "args": ["/caminho/para/genpop/mcp/dist/index.mjs"]
     }
   }
 }`,
@@ -1180,12 +1192,12 @@ npm run build
             {[
               {
                 name: 'genpop_list_templates',
-                desc: 'Lista os 4 modelos padrão ou retorna o JSON completo de um template específico (templateId).',
-                example: `{ "templateId": "ti-infra" }`,
+                desc: 'Lista os modelos POP (4) e Manual (3), ou retorna o JSON completo de um template específico (templateId).',
+                example: `{ "type": "all", "templateId": "ti-infra" }`,
               },
               {
                 name: 'genpop_create_pop',
-                desc: 'Cria um POP normalizado (genpop.document.v1) a partir de dados parciais/completos ou de um templateId, com gravação opcional em outputJsonPath.',
+                desc: 'Cria um POP ou Manual normalizado (genpop.document.v1, com aliases de Manual) e grava opcionalmente em outputJsonPath.',
                 example: `{
   "code": "POP-INF-03",
   "title": "Reinicialização Segura de Cluster",

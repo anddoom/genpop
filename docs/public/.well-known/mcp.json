@@ -1,38 +1,46 @@
 {
   "name": "genpop-mcp",
-  "version": "1.0.0",
-  "description": "Servidor MCP local (stdio) do GenPoP para geração de JSON, Markdown e PDF A4 vetorial.",
-  "homepage": "https://docs.pop.eipiai.uk",
+  "version": "1.2.0",
+  "description": "Servidor MCP local (stdio) do GenPoP para geração de POPs e Manuais em JSON, Markdown e PDF A4 vetorial (com suporte a logoBase64).",
+  "repository": "https://github.com/anddoom/genpop",
+  "mcpDirectory": "https://github.com/anddoom/genpop/tree/main/mcp",
+  "homepage": "https://docs.pop.eipiai.uk/#mcp-setup",
+  "install": [
+    "git clone https://github.com/anddoom/genpop.git",
+    "cd genpop && npm install",
+    "cd mcp && npm install && npm run build"
+  ],
   "transport": {
     "type": "stdio",
     "command": "node",
-    "args": ["e:/GenPoP/mcp/dist/index.mjs"]
+    "args": ["/caminho/para/genpop/mcp/dist/index.mjs"]
   },
   "httpFallbackApi": {
     "baseUrl": "https://pop.eipiai.uk/api",
     "openapi": "https://docs.pop.eipiai.uk/openapi.json",
+    "openapiActions": "https://pop.eipiai.uk/api/openapi-actions.json",
     "llmsTxt": "https://docs.pop.eipiai.uk/llms.txt"
   },
   "tools": [
     {
       "name": "genpop_list_templates",
-      "description": "Lista os 4 modelos padrão ou retorna o JSON completo de um modelo."
+      "description": "Lista os modelos POP (4) e Manual (3), ou retorna o JSON completo de um template específico."
     },
     {
       "name": "genpop_create_pop",
-      "description": "Cria um POP no schema genpop.document.v1 e grava .json opcionalmente."
+      "description": "Cria um POP ou Manual no schema genpop.document.v1 (aceita aliases de Manual) e grava .json opcionalmente."
     },
     {
       "name": "genpop_validate_pop",
-      "description": "Valida e normaliza um JSON ou arquivo .json de POP."
+      "description": "Valida e normaliza um JSON ou arquivo .json de POP ou Manual e reporta warnings."
     },
     {
       "name": "genpop_render_markdown",
-      "description": "Converte um POP para Markdown estruturado."
+      "description": "Converte um POP ou Manual para Markdown estruturado."
     },
     {
       "name": "genpop_export_pdf",
-      "description": "Gera arquivo PDF A4 vetorial real em disco sem depender de navegador."
+      "description": "Gera arquivo PDF A4 vetorial real em disco (POPs e Manuais, incluindo logoBase64) sem depender de navegador."
     }
   ]
 }
