@@ -190,7 +190,7 @@ export function DocPages({ pageId, baseUrl, onNavigate }: DocPagesProps) {
                       <code>POST /api/pop</code> (sem <code>format=pdf</code>)
                     </td>
                     <td className="py-2">
-                      Actions não lidam bem com resposta binária: devolva <code>pdfUrl</code> / <code>openUrl</code> ao usuário.
+                      Actions não lidam bem com resposta binária: importe <code>/api/openapi-actions.json</code> e devolva <code>pdfUrl</code> / <code>openUrl</code> ao usuário.
                     </td>
                   </tr>
                   <tr>
@@ -313,6 +313,47 @@ export function DocPages({ pageId, baseUrl, onNavigate }: DocPagesProps) {
               </div>
             </div>
           </section>
+
+          <details className="group rounded-xl border border-zinc-200 bg-zinc-50/60 px-4 py-3 text-xs dark:border-zinc-800/80 dark:bg-zinc-900/30">
+            <summary className="cursor-pointer select-none font-medium text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200">
+              Para agentes de IA (Prompt pronto, ChatGPT Actions &amp; Descoberta)
+            </summary>
+            <div className="mt-4 space-y-4 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+              <p className="leading-relaxed text-zinc-600 dark:text-zinc-400">
+                Para instruções diretas sem HTML, aponte o agente para{' '}
+                <a href="/llms-full.txt" target="_blank" rel="noreferrer" className="underline">
+                  /llms-full.txt
+                </a>{' '}
+                ou{' '}
+                <a href={`${baseUrl}`} target="_blank" rel="noreferrer" className="underline">
+                  {baseUrl}
+                </a>
+                . Para importar em <strong>ChatGPT Custom GPT Actions</strong> (sem streams binários), use o spec enxuto{' '}
+                <a
+                  href={`${baseUrl}/openapi-actions.json`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline"
+                >
+                  {baseUrl}/openapi-actions.json
+                </a>
+                .
+              </p>
+              <CodeBlock
+                title="Prompt pronto para colar em agentes (Claude / ChatGPT / CLI)"
+                tabs={[
+                  {
+                    id: 'prompt',
+                    label: 'Prompt',
+                    code: `Leia a especificação completa do GenPoP em ${DOCS_CANONICAL_URL}/llms-full.txt (ou o índice JSON em ${baseUrl}).
+- Se você tiver acesso HTTP de saída (cURL/Python/CLI), gere o PDF A4 direto com POST ${baseUrl}/pdf?download=true.
+- Se estiver em ChatGPT Actions, chame POST ${baseUrl}/pop usando ${baseUrl}/openapi-actions.json e me entregue o pdfUrl e openUrl retornados.
+- No modo Manual (documentType: "manual"), você pode usar objective/applicability/prerequisites/steps/exceptions ou intro/audience/requirements/chapters/faq.`,
+                  },
+                ]}
+              />
+            </div>
+          </details>
         </div>
       );
 

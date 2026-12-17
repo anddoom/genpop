@@ -8,6 +8,7 @@
 - API Base URL: https://pop.eipiai.uk/api
 - Documentação Completa em Markdown: https://docs.pop.eipiai.uk/llms-full.txt
 - Especificação OpenAPI 3.1 (v1.2.0): https://docs.pop.eipiai.uk/openapi.json (espelho: https://pop.eipiai.uk/api/openapi.json)
+- OpenAPI Enxuto (ChatGPT Custom GPT Actions): https://pop.eipiai.uk/api/openapi-actions.json
 - Manifesto MCP: https://pop.eipiai.uk/.well-known/mcp.json
 - Sitemap: https://docs.pop.eipiai.uk/sitemap.xml
 

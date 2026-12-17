@@ -7,6 +7,7 @@ import { onRequest as middleware } from '../../functions/api/_middleware';
 import type { PagesContext } from '../../functions/api/_shared';
 import { onRequestGet as healthGet, onRequestHead as healthHead } from '../../functions/api/health';
 import { onRequestGet as apiIndexGet, onRequestHead as apiIndexHead } from '../../functions/api/index';
+import { onRequestGet as openApiActionsGet, onRequestHead as openApiActionsHead } from '../../functions/api/openapi-actions.json';
 import { onRequestGet as openApiGet, onRequestHead as openApiHead } from '../../functions/api/openapi.json';
 import { onRequestPost as pdfPost } from '../../functions/api/pdf';
 import { onRequestPost as popPost } from '../../functions/api/pop';
@@ -282,6 +283,20 @@ describe('Cloudflare Pages Functions API', () => {
     const oaHeadRes = await openApiHead();
     expect(oaHeadRes.status).toBe(200);
     expect(oaHeadRes.headers.get('Content-Type')).toContain('application/json');
+
+    const actionsRes = await openApiActionsGet();
+    expect(actionsRes.status).toBe(200);
+    const actionsBody = await actionsRes.json();
+    expect(actionsBody.openapi).toBe('3.1.0');
+    expect(actionsBody.paths['/pdf']).toBeUndefined();
+    expect(actionsBody.paths['/pop'].post.responses['200'].content['application/pdf']).toBeUndefined();
+    const actionsJsonText = JSON.stringify(actionsBody);
+    expect(actionsJsonText).not.toContain('"oneOf"');
+    expect(actionsJsonText).not.toContain('"const"');
+    expect(actionsJsonText).not.toContain('["string","null"]');
+
+    const actionsHeadRes = await openApiActionsHead();
+    expect(actionsHeadRes.status).toBe(200);
 
     const mcpRes = await mcpDiscoveryGet();
     expect(mcpRes.status).toBe(200);

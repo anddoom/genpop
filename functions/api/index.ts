@@ -14,6 +14,7 @@ export async function onRequestGet(): Promise<Response> {
     llmsTxt: 'https://docs.pop.eipiai.uk/llms.txt',
     llmsFullTxt: 'https://docs.pop.eipiai.uk/llms-full.txt',
     openapi: 'https://pop.eipiai.uk/api/openapi.json',
+    openapiActions: 'https://pop.eipiai.uk/api/openapi-actions.json',
     mcpDiscovery: 'https://pop.eipiai.uk/.well-known/mcp.json',
     endpoints: {
       health: 'GET /api/health',
@@ -22,6 +23,7 @@ export async function onRequestGet(): Promise<Response> {
       renderPdfBinary: 'POST /api/pdf',
       validate: 'POST /api/validate',
       openapi: 'GET /api/openapi.json',
+      openapiActions: 'GET /api/openapi-actions.json',
     },
   });
 }
