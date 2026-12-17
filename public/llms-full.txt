@@ -4,6 +4,7 @@
 
 - Web App: https://pop.eipiai.uk
 - Repositório GitHub (Web, API & MCP): https://github.com/anddoom/genpop
+- Pacote npm (MCP Server): https://www.npmjs.com/package/genpop-mcp (`npx -y genpop-mcp`)
 - Privacidade (LGPD): https://pop.eipiai.uk/privacidade
 - Documentação: https://docs.pop.eipiai.uk
 - API Base URL: https://pop.eipiai.uk/api
@@ -19,7 +20,7 @@
 | --- | --- | --- |
 | **Agentes com HTTP/cURL/Python, n8n, scripts** | `POST /api/pdf` (PDF binário direto) ou `POST /api/pop` (JSON + Markdown) | `POST /api/pdf` devolve `application/pdf` A4 imediatamente sem precisar de navegador ou MCP. |
 | **ChatGPT Custom GPT Actions** | `POST /api/pop` (sem `format=pdf`), importando `https://pop.eipiai.uk/api/openapi-actions.json` | Actions não manipulam bem resposta binária; `openapi-actions.json` remove `oneOf`/`const`/`application/pdf` e devolve `pdfUrl` / `openUrl` ao usuário. |
-| **Agentes Desktop Locais (Antigravity, Claude Desktop, Cursor)** | MCP Server Local (`stdio`, 5 tools) via `github.com/anddoom/genpop` (`mcp/`) | Grava `.json` e gera PDF A4 vetorial no disco via `@react-pdf/renderer`, inclusive renderizando `logoBase64`. |
+| **Agentes Desktop Locais (Antigravity, Claude Desktop, Cursor)** | MCP Server Local (`stdio`, 5 tools) via `npx -y genpop-mcp` | Grava `.json` e gera PDF A4 vetorial no disco via `@react-pdf/renderer`, inclusive renderizando `logoBase64`. |
 | **Usuário no Navegador / Agente em Sandbox (zero-rede)** | Link direto `https://pop.eipiai.uk/#doc=<base64url>` (ou `&export=pdf`) | Sem `POST` e sem rede: o agente monta o JSON, codifica em `base64url` e entrega um link clicável que normaliza o doc e abre/exporta o PDF no cliente. |
 
 - Autenticação: endpoints abertos com `Access-Control-Allow-Origin: *` e `OPTIONS` preflight.
@@ -165,27 +166,25 @@ Aliases aceitos no modo Manual (convertidos automaticamente quando o campo canô
 
 ## 5. MCP Server Local (`stdio`)
 
-Código aberto disponível em `https://github.com/anddoom/genpop/tree/main/mcp`. Para instalar localmente com Antigravity, Claude Desktop ou Cursor:
+Publicado no npm em [`genpop-mcp`](https://www.npmjs.com/package/genpop-mcp) (Node.js >= 20). Configuração imediata no Antigravity, Claude Desktop ou Cursor (`mcp_config.json`):
 
-```bash
-git clone https://github.com/anddoom/genpop.git
-cd genpop
-npm install
-cd mcp
-npm install
-npm run build
-```
-
-Configuração (`mcp_config.json`, substituindo pelo caminho do seu clone):
 ```json
 {
   "mcpServers": {
     "genpop": {
-      "command": "node",
-      "args": ["/caminho/para/genpop/mcp/dist/index.mjs"]
+      "command": "npx",
+      "args": ["-y", "genpop-mcp"]
     }
   }
 }
+```
+
+Alternativa via código-fonte (`https://github.com/anddoom/genpop/tree/main/mcp`):
+
+```bash
+git clone https://github.com/anddoom/genpop.git
+cd genpop && npm install
+cd mcp && npm install && npm run build
 ```
 
 Tools disponíveis:

@@ -23,7 +23,7 @@
   },
   "main": "dist/index.mjs",
   "bin": {
-    "genpop-mcp": "./dist/index.mjs"
+    "genpop-mcp": "dist/index.mjs"
   },
   "files": [
     "dist",

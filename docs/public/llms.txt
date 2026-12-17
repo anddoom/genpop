@@ -4,6 +4,7 @@
 
 - Web App: https://pop.eipiai.uk
 - Repositório GitHub (Web, API & MCP): https://github.com/anddoom/genpop
+- Pacote npm (MCP Server): https://www.npmjs.com/package/genpop-mcp (`npx -y genpop-mcp`)
 - Privacidade (LGPD): https://pop.eipiai.uk/privacidade
 - Documentação: https://docs.pop.eipiai.uk
 - API Base URL: https://pop.eipiai.uk/api
@@ -36,24 +37,20 @@ Agentes em sandbox sem rede de saída podem gerar links clicáveis diretamente:
 
 ## MCP Server Local (`stdio`, com logoBase64 e @react-pdf/renderer)
 
-Código disponível em `https://github.com/anddoom/genpop/tree/main/mcp`:
-
-```bash
-git clone https://github.com/anddoom/genpop.git
-cd genpop && npm install
-cd mcp && npm install && npm run build
-```
+Pacote publicado no npm (`genpop-mcp`, Node.js >= 20) — sem precisar clonar:
 
 ```json
 {
   "mcpServers": {
     "genpop": {
-      "command": "node",
-      "args": ["/caminho/para/genpop/mcp/dist/index.mjs"]
+      "command": "npx",
+      "args": ["-y", "genpop-mcp"]
     }
   }
 }
 ```
+
+Alternativa via código-fonte (`https://github.com/anddoom/genpop/tree/main/mcp`): `git clone`, `npm install`, `cd mcp && npm install && npm run build`.
 
 Tools MCP:
 - `genpop_list_templates`

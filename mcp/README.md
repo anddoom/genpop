@@ -2,9 +2,22 @@
 
 Servidor MCP local para criação, validação, renderização Markdown e exportação em **PDF A4 vetorial** (com suporte a `POP` e `Manual`, inclusive `logoBase64`) usando `@react-pdf/renderer`.
 
-## Instalação a partir do GitHub
+## Uso Rápido via npm (`npx`, recomendado — Node.js >= 20)
 
-O servidor reutiliza os tipos, templates e componentes PDF da raiz do repositório:
+Configure direto no Antigravity, Claude Desktop ou Cursor (`mcp_config.json`), sem precisar clonar:
+
+```json
+{
+  "mcpServers": {
+    "genpop": {
+      "command": "npx",
+      "args": ["-y", "genpop-mcp"]
+    }
+  }
+}
+```
+
+## Alternativa: Compilação pelo Código-Fonte (GitHub)
 
 ```bash
 git clone https://github.com/anddoom/genpop.git
@@ -13,22 +26,7 @@ npm install
 cd mcp
 npm install
 npm run build
-# Gera: dist/index.mjs
-```
-
-## Configuração no Cliente MCP (Antigravity, Claude Desktop, Cursor)
-
-Substitua `/caminho/para/genpop` pelo diretório onde você clonou o repositório:
-
-```json
-{
-  "mcpServers": {
-    "genpop": {
-      "command": "node",
-      "args": ["/caminho/para/genpop/mcp/dist/index.mjs"]
-    }
-  }
-}
+# Gera: dist/index.mjs + fonts/
 ```
 
 ## Tools Disponíveis (5)

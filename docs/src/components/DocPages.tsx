@@ -1129,7 +1129,42 @@ X-GenPoP-Warnings: ["Campo desconhecido \\"foo\\" ignorado na normalizacao."]
 
           <div className="space-y-4">
             <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-              1. Clonar do GitHub e compilar localmente
+              1. Registrar direto via npm (1 linha — recomendado)
+            </h2>
+            <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+              Publicado em{' '}
+              <a
+                href="https://www.npmjs.com/package/genpop-mcp"
+                target="_blank"
+                rel="noreferrer"
+                className="underline decoration-zinc-400 underline-offset-4 hover:text-zinc-900 dark:hover:text-white"
+              >
+                npmjs.com/package/genpop-mcp
+              </a>{' '}
+              (requer Node.js &ge; 20). Sem clonar ou compilar nada:
+            </p>
+            <CodeBlock
+              title="mcp_config.json (Antigravity, Claude Desktop, Cursor)"
+              tabs={[
+                {
+                  id: 'json',
+                  label: 'JSON (npx)',
+                  code: `{
+  "mcpServers": {
+    "genpop": {
+      "command": "npx",
+      "args": ["-y", "genpop-mcp"]
+    }
+  }
+}`,
+                },
+              ]}
+            />
+          </div>
+
+          <div className="space-y-4">
+            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+              2. Alternativa: compilar pelo código-fonte (GitHub)
             </h2>
             <CodeBlock
               title="Terminal (Bash / PowerShell)"
@@ -1145,20 +1180,9 @@ npm install
 npm run build
 # Gera: <caminho-do-genpop>/mcp/dist/index.mjs`,
                 },
-              ]}
-            />
-          </div>
-
-          <div className="space-y-4">
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-              2. Registrar no Antigravity, Claude Desktop ou Cursor
-            </h2>
-            <CodeBlock
-              title="mcp_config.json (substitua pelo caminho do clone)"
-              tabs={[
                 {
-                  id: 'json',
-                  label: 'JSON',
+                  id: 'json-local',
+                  label: 'mcp_config.json (local)',
                   code: `{
   "mcpServers": {
     "genpop": {

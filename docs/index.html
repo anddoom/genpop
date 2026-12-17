@@ -70,7 +70,7 @@
           <ul>
             <li><strong>HTTP direto / cURL / Python / n8n / scripts:</strong> chame <code>POST https://pop.eipiai.uk/api/pdf</code> para baixar o binário <code>application/pdf</code> A4 na hora, ou <code>POST /api/pop</code> para JSON + Markdown.</li>
             <li><strong>ChatGPT Custom GPT Actions:</strong> importe <code>https://pop.eipiai.uk/api/openapi.json</code> e chame <code>POST /api/pop</code> (sem <code>format=pdf</code>); Actions não manipulam bem resposta binária — devolva <code>pdfUrl</code> / <code>openUrl</code> ao usuário.</li>
-            <li><strong>MCP Server Local (Antigravity, Claude Desktop, Cursor):</strong> código aberto em <a href="https://github.com/anddoom/genpop/tree/main/mcp">github.com/anddoom/genpop (pasta <code>mcp/</code>)</a>, transporte <code>stdio</code> com 5 tools e renderização <code>@react-pdf/renderer</code> (suporta <code>logoBase64</code>).</li>
+            <li><strong>MCP Server Local (Antigravity, Claude Desktop, Cursor):</strong> pacote npm <a href="https://www.npmjs.com/package/genpop-mcp"><code>npx -y genpop-mcp</code></a> (código aberto em <a href="https://github.com/anddoom/genpop/tree/main/mcp">github.com/anddoom/genpop</a>), transporte <code>stdio</code> com 5 tools e renderização <code>@react-pdf/renderer</code> (suporta <code>logoBase64</code>).</li>
             <li><strong>Banco de Dados / Auth:</strong> zero persistência em nuvem e endpoints abertos com <code>Access-Control-Allow-Origin: *</code>.</li>
           </ul>
         </section>
