@@ -76,6 +76,10 @@ export async function onRequest(context: DocsPagesContext): Promise<Response> {
       'Link',
       '</llms-full.txt>; rel="alternate"; type="text/markdown"'
     );
+    headers.set('X-API-Base', 'https://pop.eipiai.uk/api');
+    headers.set('X-OpenAPI-Spec', 'https://docs.pop.eipiai.uk/openapi.json');
+    headers.set('X-LLMs-Txt', 'https://docs.pop.eipiai.uk/llms.txt');
+    headers.set('X-MCP-Manifest', 'https://pop.eipiai.uk/.well-known/mcp.json');
     return new Response(response.body, {
       status: response.status,
       statusText: response.statusText,

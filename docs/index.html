@@ -8,7 +8,7 @@
     <title>GenPoP Docs — Documentação da API &amp; MCP</title>
     <meta
       name="description"
-      content="Documentação oficial da API HTTP stateless, OpenAPI 3.1, schema genpop.document.v1 e MCP Server local do GenPoP para geração de POPs e Manuais."
+      content="API HTTP stateless aberta (CORS *): GET /api/health, GET /api/templates, POST /api/pop, POST /api/validate em https://pop.eipiai.uk/api. OpenAPI 3.1: https://docs.pop.eipiai.uk/openapi.json | Markdown: https://docs.pop.eipiai.uk/llms-full.txt | MCP: 5 tools stdio."
     />
     <link rel="canonical" href="https://docs.pop.eipiai.uk" />
     <link
@@ -29,6 +29,17 @@
       title="OpenAPI 3.1 Specification"
       href="/openapi.json"
     />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebAPI",
+        "name": "GenPoP API & MCP",
+        "url": "https://pop.eipiai.uk/api",
+        "documentation": "https://docs.pop.eipiai.uk/",
+        "termsOfService": "https://pop.eipiai.uk/privacidade",
+        "description": "API HTTP stateless (sem autenticação, CORS *, zero persistência em nuvem) com endpoints GET /api/health, GET /api/templates, POST /api/pop e POST /api/validate, além de MCP Server local (5 tools stdio) para criação de POPs e Manuais no schema genpop.document.v1. OpenAPI 3.1 em https://docs.pop.eipiai.uk/openapi.json e Markdown completo em https://docs.pop.eipiai.uk/llms-full.txt."
+      }
+    </script>
   </head>
   <body class="bg-zinc-950 text-zinc-100 antialiased">
     <div id="root">

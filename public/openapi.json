@@ -1,0 +1,243 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "GenPoP API",
+    "version": "1.0.0",
+    "description": "API HTTP stateless para criar, validar e normalizar POPs (Procedimentos Operacionais Padrão) no formato oficial genpop.document.v1, sem persistência em nuvem."
+  },
+  "servers": [
+    {
+      "url": "https://pop.eipiai.uk/api",
+      "description": "Produção (Domínio Principal)"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Status da API",
+        "responses": {
+          "200": {
+            "description": "Serviço operacional",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "service": { "type": "string" },
+                    "schema": { "type": "string" },
+                    "stateless": { "type": "boolean" },
+                    "endpoints": {
+                      "type": "array",
+                      "items": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/templates": {
+      "get": {
+        "operationId": "listTemplates",
+        "summary": "Listar modelos ou buscar modelo específico",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["blank", "ti-infra", "admin-rh", "operacoes-atendimento"]
+            },
+            "description": "Quando informado, retorna o documento completo do modelo em genpop.document.v1 + Markdown."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de modelos ou documento completo"
+          },
+          "404": {
+            "description": "Modelo não encontrado"
+          }
+        }
+      }
+    },
+    "/pop": {
+      "post": {
+        "operationId": "createPop",
+        "summary": "Criar ou normalizar um POP",
+        "parameters": [
+          {
+            "name": "download",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["true", "false"] },
+            "description": "Se true, retorna apenas o envelope JSON como anexo para download."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreatePOPInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "POP normalizado no schema genpop.document.v1",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CreatePOPResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON inválido ou campos essenciais ausentes"
+          }
+        }
+      }
+    },
+    "/validate": {
+      "post": {
+        "operationId": "validatePop",
+        "summary": "Validar e normalizar um POP ou envelope genpop.document.v1",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Documento válido (com eventuais avisos de normalização)"
+          },
+          "400": {
+            "description": "Erros estruturais no payload"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Callout": {
+        "type": "object",
+        "required": ["type", "content"],
+        "properties": {
+          "id": { "type": "string" },
+          "type": { "type": "string", "enum": ["warning", "example", "tip"] },
+          "content": { "type": "string" }
+        }
+      },
+      "StepBlock": {
+        "type": "object",
+        "required": ["title", "action"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "role": { "type": "string" },
+          "action": { "type": "string" },
+          "substeps": { "type": "array", "items": { "type": "string" } },
+          "callouts": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Callout" }
+          }
+        }
+      },
+      "ExceptionItem": {
+        "type": "object",
+        "required": ["scenario", "action", "escalation"],
+        "properties": {
+          "id": { "type": "string" },
+          "scenario": { "type": "string" },
+          "action": { "type": "string" },
+          "escalation": { "type": "string" }
+        }
+      },
+      "CreatePOPInput": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "enum": ["blank", "ti-infra", "admin-rh", "operacoes-atendimento"]
+          },
+          "documentType": {
+            "type": "string",
+            "enum": ["pop", "manual"],
+            "default": "pop",
+            "description": "Modo do documento: POP institucional ou Manual/Guia prático."
+          },
+          "layoutId": {
+            "type": "string",
+            "enum": [
+              "classic-institutional",
+              "modern-cards",
+              "manual-editorial",
+              "manual-modern"
+            ],
+            "default": "classic-institutional"
+          },
+          "primaryColor": { "type": "string", "example": "#1E3A8A" },
+          "logoBase64": { "type": ["string", "null"] },
+          "organizationName": { "type": "string" },
+          "code": { "type": "string", "example": "POP-TI-001" },
+          "title": { "type": "string" },
+          "subtitle": {
+            "type": "string",
+            "description": "Subtítulo opcional usado principalmente no modo Manual."
+          },
+          "version": { "type": "string", "default": "1.0" },
+          "status": {
+            "type": "string",
+            "enum": ["Rascunho", "Em Revisão", "Vigente", "Obsoleto"],
+            "default": "Rascunho"
+          },
+          "effectiveDate": { "type": "string", "format": "date" },
+          "reviewDate": { "type": "string", "format": "date" },
+          "department": { "type": "string" },
+          "author": { "type": "string" },
+          "approver": { "type": "string" },
+          "classification": { "type": "string", "default": "Uso Interno" },
+          "objective": { "type": "string" },
+          "applicability": { "type": "string" },
+          "prerequisites": { "type": "array", "items": { "type": "string" } },
+          "steps": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/StepBlock" }
+          },
+          "exceptions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ExceptionItem" }
+          },
+          "completionCriteria": { "type": "string" }
+        }
+      },
+      "POPExportEnvelope": {
+        "type": "object",
+        "required": ["schema", "exportedAt", "document"],
+        "properties": {
+          "schema": { "type": "string", "const": "genpop.document.v1" },
+          "exportedAt": { "type": "string", "format": "date-time" },
+          "document": { "type": "object" }
+        }
+      },
+      "CreatePOPResponse": {
+        "type": "object",
+        "properties": {
+          "ok": { "type": "boolean" },
+          "filename": { "type": "string" },
+          "schema": { "type": "string" },
+          "envelope": { "$ref": "#/components/schemas/POPExportEnvelope" },
+          "markdown": { "type": "string" }
+        }
+      }
+    }
+  }
+}

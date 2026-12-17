@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { onRequest as docsMiddleware } from '../../docs/functions/_middleware';
+import { onRequest as rootMiddleware } from '../../functions/_middleware';
 import { onRequestGet as mcpDiscoveryGet } from '../../functions/.well-known/mcp.json';
 import { onRequest as middleware } from '../../functions/api/_middleware';
 import type { PagesContext } from '../../functions/api/_shared';
@@ -168,5 +169,23 @@ describe('Cloudflare Pages Functions API', () => {
     expect(htmlRes.status).toBe(200);
     expect(htmlRes.headers.get('Link')).toContain('/openapi.json');
     expect(htmlRes.headers.get('Link')).toContain('/llms.txt');
+    expect(htmlRes.headers.get('X-API-Base')).toBe('https://pop.eipiai.uk/api');
+
+    const rootHtmlRes = await rootMiddleware({
+      request: new Request('https://pop.eipiai.uk/', {
+        headers: { Accept: 'text/html' },
+      }),
+      next: async () =>
+        new Response('<html><body>ok</body></html>', {
+          status: 200,
+          headers: { 'Content-Type': 'text/html' },
+        }),
+      env: {},
+    });
+    expect(rootHtmlRes.status).toBe(200);
+    expect(rootHtmlRes.headers.get('X-Docs-URL')).toBe('https://docs.pop.eipiai.uk');
+    expect(rootHtmlRes.headers.get('X-OpenAPI-Spec')).toBe(
+      'https://pop.eipiai.uk/api/openapi.json'
+    );
   });
 });

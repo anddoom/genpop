@@ -155,6 +155,95 @@ export function DocPages({ pageId, baseUrl, onNavigate }: DocPagesProps) {
               </p>
             </div>
           </Callout>
+
+          {/* Resumo técnico visível diretamente na página inicial (para humanos e crawlers) */}
+          <section className="space-y-4 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/40">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                Referência Rápida &amp; Especificações Públicas
+              </h2>
+              <span className="text-[11px] font-mono text-zinc-500">
+                Base URL: {baseUrl}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div className="rounded-lg border border-zinc-200/80 bg-zinc-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-950/60">
+                <p className="font-semibold text-zinc-900 dark:text-zinc-100 mb-1.5">
+                  Endpoints da API HTTP (Sem Auth • CORS *)
+                </p>
+                <ul className="space-y-1 text-zinc-600 dark:text-zinc-400">
+                  <li>
+                    <code>GET /api/health</code> — Status e schema ativo (<code>genpop.document.v1</code>)
+                  </li>
+                  <li>
+                    <code>GET /api/templates</code> — Lista 4 modelos ou retorna <code>?id=</code>
+                  </li>
+                  <li>
+                    <code>POST /api/pop</code> — Normaliza POP/Manual e gera JSON + Markdown
+                  </li>
+                  <li>
+                    <code>POST /api/validate</code> — Valida payload e reporta avisos/erros
+                  </li>
+                </ul>
+              </div>
+
+              <div className="rounded-lg border border-zinc-200/80 bg-zinc-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-950/60">
+                <p className="font-semibold text-zinc-900 dark:text-zinc-100 mb-1.5">
+                  Especificações &amp; MCP Server Local (5 tools)
+                </p>
+                <ul className="space-y-1 text-zinc-600 dark:text-zinc-400">
+                  <li>
+                    OpenAPI 3.1:{' '}
+                    <a
+                      href="/openapi.json"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-200"
+                    >
+                      /openapi.json
+                    </a>
+                  </li>
+                  <li>
+                    LLMs Index &amp; Full:{' '}
+                    <a
+                      href="/llms.txt"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-200"
+                    >
+                      /llms.txt
+                    </a>{' '}
+                    •{' '}
+                    <a
+                      href="/llms-full.txt"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-200"
+                    >
+                      /llms-full.txt
+                    </a>
+                  </li>
+                  <li>
+                    MCP Discovery:{' '}
+                    <a
+                      href={`${WEB_APP_URL}/.well-known/mcp.json`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-200"
+                    >
+                      /.well-known/mcp.json
+                    </a>
+                  </li>
+                  <li>
+                    Tools: <code>genpop_list_templates</code>, <code>genpop_create_pop</code>,{' '}
+                    <code>genpop_validate_pop</code>, <code>genpop_render_markdown</code>,{' '}
+                    <code>genpop_export_pdf</code>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </section>
         </div>
       );
 

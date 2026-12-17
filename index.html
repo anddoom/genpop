@@ -6,9 +6,46 @@
     <link rel="shortcut icon" href="/favicon.svg?v=2" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>GenPoP - PoPs e Manuais</title>
+    <meta
+      name="description"
+      content="GenPoP: aplicação web local-first para criação de POPs e Manuais com exportação PDF A4 vetorial. API HTTP stateless aberta em https://pop.eipiai.uk/api (GET /health, GET /templates, POST /pop, POST /validate). Docs: https://docs.pop.eipiai.uk | OpenAPI: https://pop.eipiai.uk/api/openapi.json | LLMs: /llms.txt"
+    />
+    <link rel="canonical" href="https://pop.eipiai.uk/" />
+    <link rel="alternate" type="text/markdown" title="GenPoP LLMs Index" href="/llms.txt" />
+    <link rel="alternate" type="text/markdown" title="GenPoP Full Docs Markdown" href="/llms-full.txt" />
+    <link rel="describedby" type="application/openapi+json" title="OpenAPI 3.1 Specification" href="/api/openapi.json" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "GenPoP - PoPs e Manuais",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://pop.eipiai.uk/",
+        "documentation": "https://docs.pop.eipiai.uk/",
+        "termsOfService": "https://pop.eipiai.uk/privacidade",
+        "description": "Aplicação web 100% client-side para criação e exportação em PDF A4 vetorial de POPs (Procedimentos Operacionais Padrão) e Manuais, com API HTTP stateless aberta (GET /api/health, GET /api/templates, POST /api/pop, POST /api/validate), OpenAPI 3.1 em https://pop.eipiai.uk/api/openapi.json e MCP Server local (5 tools stdio)."
+      }
+    </script>
   </head>
   <body class="bg-slate-100 text-slate-900 antialiased">
-    <div id="root"></div>
+    <div id="root">
+      <main style="max-width: 840px; margin: 0 auto; padding: 32px 20px; font-family: system-ui, -apple-system, sans-serif; line-height: 1.6;">
+        <h1>GenPoP — PoPs e Manuais</h1>
+        <p>
+          Aplicação web local-first (100% client-side, armazenamento exclusivo em <code>localStorage</code> e exportação em PDF A4 vetorial / JSON) para criação de <strong>POPs (Procedimentos Operacionais Padrão)</strong> e <strong>Manuais Práticos</strong>.
+        </p>
+        <h2>Documentação, API HTTP &amp; MCP</h2>
+        <ul>
+          <li><strong>Documentação Oficial:</strong> <a href="https://docs.pop.eipiai.uk/">https://docs.pop.eipiai.uk/</a></li>
+          <li><strong>OpenAPI 3.1 Specification:</strong> <a href="/api/openapi.json">https://pop.eipiai.uk/api/openapi.json</a> (também em <a href="/openapi.json">/openapi.json</a>)</li>
+          <li><strong>LLMs Index &amp; Full Docs (Markdown):</strong> <a href="/llms.txt">/llms.txt</a> e <a href="/llms-full.txt">/llms-full.txt</a></li>
+          <li><strong>MCP Server Discovery (stdio, 5 tools):</strong> <a href="/.well-known/mcp.json">/.well-known/mcp.json</a></li>
+          <li><strong>Endpoints Stateless (CORS *, sem autenticação):</strong> <code>GET /api/health</code>, <code>GET /api/templates</code>, <code>POST /api/pop</code>, <code>POST /api/validate</code></li>
+          <li><strong>Política de Privacidade (LGPD):</strong> <a href="/privacidade">/privacidade</a></li>
+        </ul>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
