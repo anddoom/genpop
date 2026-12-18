@@ -51,7 +51,43 @@ Se o agente estiver preso em sandbox sem acesso HTTP de saída, ele ainda conseg
 
 ---
 
-## 2. Endpoints da API HTTP
+## 2. Playbook do Agente (Fluxo Recomendado)
+
+> Siga este fluxo sempre que um usuário pedir um POP, manual, guia ou documento institucional. Não improvise formatação fora do GenPoP; a plataforma resolve normalização, Markdown e PDF A4.
+
+### 2.1 Entenda o pedido antes de gerar
+- Identifique o tipo: procedimento formal e repetível → `documentType: "pop"`. Guia de uso, onboarding ou treinamento → `documentType: "manual"`.
+- Extraia do pedido: título, código (se informado), objetivo/introdução, pré-requisitos, passos/capítulos, exceções/FAQ e critério de conclusão.
+- Se faltar informação crítica (ex.: pediu *"um POP de backup"* sem sistema, frequência ou responsável), pergunte antes de inventar. Se faltar só detalhe menor, gere com o que tem e informe o que foi assumido.
+- Nunca invente código, versão, responsável ou data de vigência como se fossem oficiais. Sem código informado, omita ou deixe claro que é provisório.
+
+### 2.2 Monte o payload
+- Use os campos canônicos (`objective`, `applicability`, `prerequisites`, `steps`, `exceptions`, `completionCriteria`) ou os aliases de Manual (`intro`, `audience`, `requirements`, `chapters`, `faq`) — ambos são aceitos e normalizados.
+- Escreva etapas acionáveis: título curto, ação clara, subpassos quando houver sequência e `callouts` apenas dos tipos válidos (**`warning`**, **`example`** ou **`tip`**) onde realmente ajudarem.
+- Reescreva texto solto em linguagem clara e institucional sem alterar fatos técnicos (preserve números, prazos e nomes exatamente como informados).
+- Não envie chaves desconhecidas ou inventadas: elas são descartadas na normalização e geram `warnings`.
+
+### 2.3 Valide e corrija (quando usar API HTTP ou MCP)
+- Antes de finalizar, valide o payload em `POST https://pop.eipiai.uk/api/validate` (ou `genpop_validate_pop` no MCP) e confira `warnings[]` (também devolvidos em `POST /api/pop` e no header `X-GenPoP-Warnings` em `POST /api/pdf`).
+- Se houver campo desconhecido, cor/layout inválido ou conteúdo vazio (`_Nenhuma seção definida._` / `_Nenhuma etapa definida._`), corrija o payload antes de entregar.
+- *(Em sandbox sem rede de saída, pule esta etapa e siga a estrutura mínima do `#doc=` na Seção 1.1.)*
+
+### 2.4 Gere e entregue pelo canal certo
+Escolha conforme seu ambiente, nesta ordem:
+1. **Tem rede HTTP com `POST`:** `POST /api/pdf` para entregar o binário `.pdf` A4 direto, ou `POST /api/pop` para envelope JSON + Markdown + `openUrl`/`pdfUrl`.
+2. **Tem o MCP `genpop-mcp` (`npx -y genpop-mcp`):** use `genpop_create_pop` e `genpop_export_pdf` localmente (inclusive com `logoBase64`).
+3. **Está em sandbox sem `POST`:** monte o link zero-rede `https://pop.eipiai.uk/#doc=<BASE64URL>` (ou `&export=pdf`) respeitando o limite recomendado de `12.000` chars.
+4. **ChatGPT Custom GPT Actions:** importe `https://pop.eipiai.uk/api/openapi-actions.json`, chame `POST /api/pop` e entregue `pdfUrl`/`openUrl` ao usuário (Actions não manipulam bem resposta binária).
+
+### 2.5 Entregue com contexto e regras invioláveis
+- Resuma em 1 ou 2 linhas o que foi gerado (tipo, código, título e arquivo/link entregue), avise sobre eventuais ajustes ou premissas assumidas e ofereça o próximo passo (ajustar etapa, trocar layout/cor ou exportar noutro formato).
+- **Não fabrique PDF próprio fingindo ser do GenPoP:** se nenhum canal estiver disponível, entregue o JSON `CreatePOPInput` / `genpop.document.v1` e explique como importar em `https://pop.eipiai.uk` (*Abrir Arquivo*).
+- **Não afirme que a API não gera PDF:** `POST /api/pdf` gera o binário A4 direto via HTTP, sem autenticação.
+- **Privacidade & limites de renderização:** não envie segredos desnecessários no payload/links (a API é stateless, mas dados viajam na requisição/fragmento); no `POST /api/pdf`, acentos PT-BR funcionam normalmente, emojis viram `?` (WinAnsi) e `logoBase64` é renderizado apenas no Web App e MCP local.
+
+---
+
+## 3. Endpoints da API HTTP
 
 ### `GET /api`
 Retorna o índice JSON da API com versão (`apiVersion`), links de descoberta e mapa de endpoints.
@@ -136,7 +172,7 @@ Valida um objeto `POPDocument`, `CreatePOPInput` ou envelope `genpop.document.v1
 
 ---
 
-## 3. Limites, Fontes, Logotipo & Rate Limit
+## 4. Limites, Fontes, Logotipo & Rate Limit
 
 - **Links `openUrl` e `pdfUrl`:** utilizam hash client-side (`#doc=...`) com teto de **12.000 caracteres** em base64url. Acima desse tamanho, `openUrl` e `pdfUrl` são omitidos (com aviso em `warnings[]`); use `POST /api/pdf` ou baixe o `.json` para importar no app.
 - **`logoBase64` (Data URL PNG/JPEG):** é armazenado no envelope e renderizado no **Web App** e no **MCP Local** (`@react-pdf/renderer`), mas é **ignorado no binário leve de `POST /api/pdf`**.
@@ -145,7 +181,7 @@ Valida um objeto `POPDocument`, `CreatePOPInput` ou envelope `genpop.document.v1
 
 ---
 
-## 4. Schema `POPDocument` & Aliases de Manual (`genpop.document.v1`)
+## 5. Schema `POPDocument` & Aliases de Manual (`genpop.document.v1`)
 
 Campos canônicos do documento:
 - `documentType`: `'pop' | 'manual'` (padrão `'pop'`)
@@ -164,7 +200,7 @@ Aliases aceitos no modo Manual (convertidos automaticamente quando o campo canô
 
 ---
 
-## 5. MCP Server Local (`stdio`)
+## 6. MCP Server Local (`stdio`)
 
 Publicado no npm em [`genpop-mcp`](https://www.npmjs.com/package/genpop-mcp) (Node.js >= 20). Configuração imediata no Antigravity, Claude Desktop ou Cursor (`mcp_config.json`):
 
